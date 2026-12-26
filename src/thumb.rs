@@ -15,13 +15,9 @@ pub struct Thumbs {
     last: Option<i64>,
 }
 pub fn ffmpeg() -> Option<PathBuf> {
-    let bin = std::env::current_exe().ok()?.with_file_name("ffmpeg.exe");
-    if bin.is_file() {
-        return Some(bin);
-    }
-    let link =
-        PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join(r"Microsoft\WinGet\Links\ffmpeg.exe");
-    link.is_file().then_some(link)
+    crate::components::Kind::Media
+        .path()
+        .map(|dir| dir.join("ffmpeg.exe"))
 }
 pub fn decode(path: &Path, second: i64) -> Option<Vec<u8>> {
     let result = Command::new(ffmpeg()?)

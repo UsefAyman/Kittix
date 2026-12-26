@@ -231,6 +231,20 @@ impl App {
     }
     pub unsafe fn feature(&mut self, f: Feature) {
         use Feature::*;
+        if matches!(
+            f,
+            Show(Tab::Clips | Tab::Study | Tab::Search | Tab::Sources(_))
+                | Instant(_)
+                | EditLast
+                | ClipLine(_)
+                | Webp
+                | SaveLine
+                | CopyLine
+                | Line(_)
+        ) && self.offer_tools(Act::Plus(f))
+        {
+            return;
+        }
         let path = self.queue.get(self.index).cloned();
         let t = self.player.time().max(0);
         let page = self.panel.page;

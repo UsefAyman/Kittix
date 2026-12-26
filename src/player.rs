@@ -64,15 +64,9 @@ pub struct Player {
 impl Player {
     pub fn new(hwnd: P) -> Result<Self> {
         unsafe {
-            let dir = std::env::var_os("KITTIX_VLC")
-                .map(std::path::PathBuf::from)
-                .unwrap_or_else(|| {
-                    let dir = std::env::current_exe()
-                        .ok()
-                        .map(|exe| exe.with_file_name("vlc"));
-                    dir.filter(|d| d.join("libvlc.dll").is_file())
-                        .unwrap_or_else(|| r"C:\Program Files\VideoLAN\VLC".into())
-                });
+            let dir = crate::components::Kind::Playback
+                .path()
+                .ok_or_else(|| anyhow::anyhow!("Missing VLC 3"))?;
             let a = Api::load(&dir)?;
             let args = [
                 c"--no-video-title-show".as_ptr(),

@@ -4,7 +4,7 @@
 <p align="center">
 <img alt="Rust" src="https://img.shields.io/badge/Rust-2021-ffbc67?style=flat-square">
 <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-91f1ce?style=flat-square">
-<a href="https://github.com/usefayman/Kittix/tree/v0.7.1"><img alt="Source v0.7.1" src="https://img.shields.io/badge/source-v0.7.1-ff9b87?style=flat-square"></a>
+<a href="https://github.com/usefayman/Kittix/tree/v0.7.2"><img alt="Source v0.7.2" src="https://img.shields.io/badge/source-v0.7.2-ff9b87?style=flat-square"></a>
 <a href="#license"><img alt="Project license pending" src="https://img.shields.io/badge/license-pending-a7adbb?style=flat-square"></a>
 </p>
 
@@ -16,20 +16,29 @@ Kittix plays local video and music on Windows. Drop in a season, jump to a line 
 
 ## Windows builds
 
-**v0.7.1 is available as [source](https://github.com/usefayman/Kittix/tree/v0.7.1).** Windows downloads are pending a review of the bundled third-party software. Published builds will appear under [Releases](https://github.com/usefayman/Kittix/releases).
+[**Download Setup**](https://github.com/usefayman/Kittix/releases/download/v0.7.2/Kittix-0.7.2-Setup.exe) · [Portable ZIP](https://github.com/usefayman/Kittix/releases/download/v0.7.2/Kittix-0.7.2-portable.zip) · [SHA-256 checksums](https://github.com/usefayman/Kittix/releases/download/v0.7.2/SHA256SUMS.txt)
 
-<details>
-<summary>Setup and portable instructions for the unsigned release candidate</summary>
+**Setup** · Choose **Next → Select components → Next → Install → Finish**, then open Kittix from Start. A desktop shortcut and file registration are optional. Windows controls your default apps.
 
-1. Compare the SHA-256 hash of your download with the matching line in `SHA256SUMS.txt`. Both editions are unsigned.
-2. Run Setup or extract the entire ZIP and open `Kittix.exe`. Keep the included VLC folder, FFmpeg and FFprobe together. Setup stops if a previous installation exists.
-3. Choose a theme and left or centered playback controls. For file associations, opt in during Setup or open **Tools → Preferences → Set as default player**. Confirm the file types in Windows Default Apps.
+**Portable** · Extract the whole ZIP and run `Kittix.exe`. The player offers to download VLC if needed. This edition shares the same settings folder as Setup.
+
+### Choose your components
+
+| Component | Download | What it enables |
+| --- | ---: | --- |
+| Playback | 83 MB if missing | VLC 3 for local movies, music and subtitles. Four pixel themes are built in. |
+| Media Tools | 115 MB optional | Quick Edit, exports, recording, snapshots, previews and dialogue tools. |
+| Extra Themes | 5 KB optional | Seven palettes with matching transport icons. |
+
+Both extras start unchecked. Open **Tools → Preferences → Optional Features / Add-ons** to add or remove them later. Pressing **F7** without Media Tools offers to install them and open the editor. Kittix reuses compatible external tools. [Installation guide](GUIDE.md#run) · [Component manifest](components/manifest.json)
+
+![Manage optional Media Tools and Extra Themes](addons.png)
+
+Both downloads are unsigned. Compare `Get-FileHash` output with the supplied SHA-256 checksums before running.
 
 Kittix uses its own settings folder and file associations. Earlier installations and preferences stay in place.
 
 Revisit setup from **Help → Welcome**. Remove an installed copy through Windows Installed apps. History and preferences stay in `%LOCALAPPDATA%\Kittix`.
-
-</details>
 
 ## From playback to a finished clip
 
@@ -67,7 +76,7 @@ Movie formats include MP4, MKV, MOV, AVI, WebM and MPEG-TS. Playback uses libVLC
 
 ![Live setup with the theme picker, alignment, sounds and Windows integration](setup.png)
 
-Choose among eleven pixel styles. Try Matcha’s leaf shapes, VHS Sunset’s scanlines or Star Atlas’s constellations. Each has its own transport glyphs and seek handle.
+Choose from four built-in styles or install Extra Themes to unlock all eleven. Try Matcha’s leaf shapes, VHS Sunset’s scanlines or Star Atlas’s constellations. Each has its own transport glyphs and seek handle.
 
 <details>
 <summary>Compare four styles and see the full theme picker</summary>
@@ -95,7 +104,7 @@ Choose among eleven pixel styles. Try Matcha’s leaf shapes, VHS Sunset’s sca
 
 ## Build on Windows
 
-Use Rust MSVC x64, the Windows SDK with `rc.exe`, and 64-bit VLC 3. Set `KITTIX_VLC` for a custom runtime location.
+Use Rust MSVC x64 with rust-docs, the Windows SDK with `rc.exe`, and 64-bit VLC 3. Set `KITTIX_VLC` for a custom runtime location.
 
 ```powershell
 cargo build --release --locked
@@ -104,8 +113,8 @@ cargo fetch --locked --manifest-path installer/Cargo.toml
 .\package.ps1
 ```
 
-The packaging script expects VLC in Program Files and an FFmpeg distribution with FFprobe, LICENSE and README.txt. Override the paths with `-Vlc` and `-Ffmpeg`. It creates Setup, a portable ZIP and SHA-256 checksums under `release`. See [native testing](GUIDE.md#development-and-tests) for fixture requirements.
+The packaging script builds the player, installer and notices without bundling media runtimes. See [native testing](GUIDE.md#development-and-tests) for fixture requirements.
 
 ## License
 
-Kittix’s project license is pending. The bundled VLC and FFmpeg components carry their own licenses and notices.
+Kittix’s project license is pending. The packages include Rust dependency notices. VLC and FFmpeg are separate installations under their respective licenses.

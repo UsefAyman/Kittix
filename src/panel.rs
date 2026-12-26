@@ -14,6 +14,8 @@ pub enum Page {
     Menu,
     Queue,
     Settings,
+    Addons,
+    Component(components::Kind, bool),
     Video,
     Style,
     Keys,
@@ -32,6 +34,7 @@ pub enum Page {
 }
 #[derive(Clone)]
 pub enum Cmd {
+    Component(components::Kind, bool),
     Configure(welcome::Choice),
     Device(std::ffi::CString),
     Do(Feature),
@@ -229,6 +232,9 @@ impl Panel {
 impl App {
     pub unsafe fn page(&mut self, page: Page) {
         use Cmd::*;
+        if self.addons.job.is_none() {
+            self.addons.resume = Option::None;
+        }
         if !matches!(page, Page::Welcome(true) | Page::Picker) {
             self.defaults = false;
         }
@@ -245,6 +251,7 @@ impl App {
         self.last_mouse = Instant::now();
         let mark = |v| if v { "ON" } else { "OFF" };
         match page {
+            Page::Addons | Page::Component(..) => self.addon_page(page),
             Page::Plus(tab) => self.plus_menu(tab),
             Page::Closed => p.dismiss(),
             Page::Classic(id) => self.classic(id),
@@ -341,6 +348,15 @@ impl App {
             Page::Themes | Page::Picker => {
                 p.caption = "Themes".into();
                 for (i, name) in ui::NAMES.into_iter().enumerate() {
+                    if i >= 4 && !ui::has_themes() {
+                        p.push(
+                            "Get 7 extra themes and icon sets",
+                            "5 KB",
+                            PageLink(Page::Component(components::Kind::Themes, false)),
+                            false,
+                        );
+                        break;
+                    }
                     p.push(name, "", Palette(i), self.settings.library.theme == i)
                 }
             }
@@ -418,6 +434,12 @@ impl App {
             }
             Page::Settings => {
                 p.caption = "Preferences".into();
+                p.push(
+                    "Optional Features / Add-ons",
+                    ">",
+                    PageLink(Page::Addons),
+                    false,
+                );
                 p.push(
                     "Welcome and setup",
                     " >",
@@ -619,6 +641,7 @@ impl App {
         let cmd = r.cmd.clone();
         let page = self.panel.page;
         match cmd {
+            Cmd::Component(k, remove) => self.start_component(k, remove),
             Cmd::Configure(c) => self.configure(c, i),
             Cmd::Device(id) => {
                 self.player.device(&id);

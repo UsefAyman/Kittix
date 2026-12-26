@@ -23,7 +23,14 @@ impl App {
             );
             for (name, hint) in [
                 ("Play local movies, episodes and music", "Ctrl+O"),
-                ("Pick a pixel-art theme", "11 styles"),
+                (
+                    "Pick a pixel-art theme",
+                    if ui::has_themes() {
+                        "11 styles"
+                    } else {
+                        "4 + 7 optional"
+                    },
+                ),
                 ("Cut scenes and add captions", "Quick Edit   F7"),
                 ("Save source-size PNGs and record clips", "Advanced   F6"),
                 ("Search the dialogue and jump to a line", "Ctrl+F"),
@@ -31,7 +38,12 @@ impl App {
                 p.push(name, hint, Empty, false)
             }
             p.push("Skip setup", "", Configure(Choice::Finish), false);
-            p.foot = "Your media stays on this PC.".into();
+            p.foot = if components::Kind::Media.available() {
+                "Your media stays on this PC."
+            } else {
+                "Editing, recording and search use optional Media Tools."
+            }
+            .into();
         } else {
             p.caption = "Make it yours     2 / 2".into();
             let l = &self.settings.library;

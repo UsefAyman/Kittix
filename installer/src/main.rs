@@ -1,10 +1,17 @@
 #![windows_subsystem = "windows"]
 #[path = "../../src/associations.rs"]
+#[allow(dead_code)]
 mod associations;
+#[path = "../../src/components.rs"]
+#[allow(dead_code)]
+mod components;
 #[path = "../../src/formats.rs"]
 #[allow(dead_code)]
 mod formats;
+#[path = "../../src/logo.rs"]
+mod logo;
 mod setup;
+mod wizard;
 // A local per-user installer. The portable ZIP follows the executable.
 use anyhow::{ensure, Context, Result};
 use std::{
@@ -70,10 +77,7 @@ fn unpack(to: &Path, zip: &mut zip::ZipArchive<fs::File>) -> Result<()> {
         "Uninstall.exe",
         "Video.ico",
         "Audio.ico",
-        "vlc/libvlc.dll",
-        "vlc/libvlccore.dll",
-        "ffmpeg.exe",
-        "ffprobe.exe",
+        "THIRD-PARTY.txt",
     ] {
         ensure!(to.join(file).is_file(), "Archive missing {file}");
     }
@@ -104,7 +108,7 @@ fn run() -> Result<()> {
         {
             setup::uninstall()
         }
-        None => setup::install(),
+        None => wizard::run(),
         _ => anyhow::bail!("Unexpected argument"),
     }
 }

@@ -1,8 +1,10 @@
 #![windows_subsystem = "windows"]
+mod addons;
 mod associations;
 mod capture;
 mod clips;
 mod collection;
+mod components;
 mod dialogue;
 mod extras;
 mod formats;
@@ -108,6 +110,7 @@ enum Act {
 }
 use Act::*;
 struct App {
+    addons: addons::Manager,
     defaults: bool,
     plus: extras::Plus,
     capture: capture::Capture,
@@ -342,6 +345,12 @@ impl App {
         }
     }
     unsafe fn act(&mut self, a: Act) {
+        if matches!(a, Quick | Import | Record | Reverse | UseTool(Tool::Shot))
+            && !(a == Quick && self.editor.open)
+            && self.offer_tools(a)
+        {
+            return;
+        }
         match a {
             Min => {
                 PostMessageW(self.win, WM_SYSCOMMAND, SC_MINIMIZE as usize, 0);
@@ -551,6 +560,7 @@ impl App {
     }
     unsafe fn update(&mut self) {
         self.tick = self.tick.wrapping_add(1);
+        self.poll_addons();
         self.tick_plus();
         self.poll_capture();
         if let Some(msg) = self.editor.poll() {
@@ -990,6 +1000,11 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, wp: usize, lp: isize) -> 
                 return 1;
             }
             WM_CLOSE => {
+                if a.addons.job.is_some() {
+                    a.page(Page::Addons);
+                    a.note("Please wait for the component operation to finish");
+                    return 0;
+                }
                 a.checkpoint();
                 a.closing = true;
                 ShowWindow(hwnd, SW_HIDE);
@@ -1086,6 +1101,7 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, wp: usize, lp: isize) -> 
                                 a.settings.library.theme = (a.tick - 17) as usize;
                             }
                             28 => a.settings.library.theme = 0,
+                            33 => a.page(Page::Addons),
                             29 => {
                                 a.settings.library.archive.added =
                                     vec!["../qa/study-test.mkv".into(), "../qa/sample.mp4".into()];
@@ -1595,7 +1611,13 @@ fn main() {
         } else {
             settings::Settings::load()
         };
+        let mut settings = settings;
+        ui::reload_themes();
+        if settings.library.theme >= 4 && !ui::has_themes() {
+            settings.library.theme = 0;
+        }
         let mut a = App {
+            addons: Default::default(),
             plus: Default::default(),
             capture: Default::default(),
             editor: Default::default(),

@@ -5,7 +5,7 @@ mod skins;
 mod timeline;
 use super::*;
 pub(crate) use chrome::HEAD;
-pub(crate) use skins::NAMES;
+pub(crate) use skins::{has_themes, reload_themes, NAMES};
 pub(super) use timeline::editor_height;
 pub(crate) mod font;
 mod idle;
@@ -39,34 +39,7 @@ fn rgb(c: u32) -> u32 {
                 0x261823, 0x41283b, 0x885572, 0xff9bb4, 0xffe0ab, 0x311f2e, 0x55344a, 0x71425d,
                 0x302031,
             ],
-            4 => [
-                0x100d23, 0x241a45, 0x664799, 0xff6bcb, 0x50f5ff, 0x19112e, 0x392758, 0x574488,
-                0x142541,
-            ],
-            5 => [
-                0x071e2b, 0x11384a, 0x396881, 0x79e8f5, 0xffcb80, 0x092b39, 0x1d495d, 0x2a6070,
-                0x133141,
-            ],
-            6 => [
-                0x1c100e, 0x37241f, 0x825742, 0xff9550, 0xffde88, 0x281814, 0x51342c, 0x714735,
-                0x38251c,
-            ],
-            7 => [
-                0x20182b, 0x392940, 0x885c79, 0xffcf55, 0xff99ae, 0x2a2031, 0x50334a, 0x69445e,
-                0x331d2f,
-            ],
-            8 => [
-                0x0b201b, 0x183a30, 0x467660, 0xbce978, 0x83efce, 0x112c25, 0x244d3d, 0x37634a,
-                0x102923,
-            ],
-            9 => [
-                0x271323, 0x462038, 0x914768, 0xff799c, 0x94f0ed, 0x34192a, 0x612844, 0x743956,
-                0x172936,
-            ],
-            10 => [
-                0x090d24, 0x191e43, 0x5458a0, 0x9fcbff, 0xdec0ff, 0x101634, 0x282e61, 0x414079,
-                0x161b37,
-            ],
+            4..=10 => skins::palette(palette),
             _ => [
                 0x21162f, 0x392044, 0x895678, 0xff9866, 0x78e4fa, 0x281934, 0x542a53, 0x69385c,
                 0x182139,
@@ -272,7 +245,8 @@ impl Canvas {
             Mute => a.muted || a.volume == 0,
             _ => false,
         };
-        let glyph = skins::sprite(id, action, on).unwrap_or(glyph);
+        let glyph_extra = skins::sprite(id, action, on);
+        let glyph = glyph_extra.as_deref().unwrap_or(glyph);
         let color = if action == Play || down {
             GOLD
         } else if hot {
@@ -795,7 +769,7 @@ pub(super) unsafe fn paint(a: &mut App) {
     }
     SelectObject(mem, old);
     if a.smoke
-        && matches!(a.tick, 5..=13 | 15 | 16 | 18..=27 | 48..=50)
+        && matches!(a.tick, 5..=13 | 15 | 16 | 18..=27 | 33 | 48..=50)
         && !video
         && a.queue.is_empty()
     {
@@ -816,6 +790,7 @@ pub(super) unsafe fn paint(a: &mut App) {
             DIB_RGB_COLORS,
         );
         let prefix = match a.tick {
+            33 => "addons",
             48 => "collection",
             49 => "kittix-clips",
             50 => "quick-tools",
@@ -847,11 +822,51 @@ pub(super) unsafe fn paint(a: &mut App) {
 }
 
 thread_local! {pub(super) static FAILED:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};}
+static BOOT_PROGRESS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+thread_local! {static BOOT:RefCell<Option<std::thread::JoinHandle<anyhow::Result<()>>>>=const{RefCell::new(Option::None)};}
 pub(super) unsafe fn failure(win: HWND, msg: u32, wp: usize, lp: isize) -> isize {
     let mut r = zeroed();
     GetClientRect(win, &mut r);
     let w = r.right;
+    let running = BOOT.with_borrow(|job| job.is_some());
+    let missing = !components::Kind::Playback.available();
+    let status = BOOT_PROGRESS.load(std::sync::atomic::Ordering::Relaxed);
+    let action = if running {
+        format!("Installing   {}%", status)
+    } else if missing {
+        "Download VLC (83 MB)".into()
+    } else {
+        "Close".into()
+    };
     match msg {
+        WM_TIMER => {
+            if BOOT.with_borrow(|job| job.as_ref().is_some_and(|j| j.is_finished())) {
+                KillTimer(win, 42);
+                let result = BOOT.with_borrow_mut(|job| job.take().unwrap().join());
+                if matches!(result, Ok(Ok(())))
+                    && std::env::current_exe()
+                        .and_then(|path| {
+                            std::process::Command::new(path)
+                                .args(std::env::args_os().skip(1))
+                                .spawn()
+                        })
+                        .is_ok()
+                {
+                    DestroyWindow(win);
+                    return 0;
+                }
+                MessageBoxW(
+                    win,
+                    w!("Check your connection and disk space, or install 64-bit VLC 3 manually."),
+                    w!("Playback setup failed"),
+                    MB_OK | MB_ICONERROR,
+                );
+            }
+            InvalidateRect(win, null_mut(), 0);
+            0
+        }
+        WM_CLOSE if running => 0,
+
         WM_PAINT => {
             let mut ps = zeroed();
             let dc = BeginPaint(win, &mut ps);
@@ -860,7 +875,7 @@ pub(super) unsafe fn failure(win: HWND, msg: u32, wp: usize, lp: isize) -> isize
             c.fill(0, 0, w, HEAD, PANEL);
             c.label(
                 rect(14, 0, w - 60, HEAD),
-                "Playback engine unavailable",
+                "Kittix playback setup",
                 14,
                 GOLD,
                 false,
@@ -875,25 +890,44 @@ pub(super) unsafe fn failure(win: HWND, msg: u32, wp: usize, lp: isize) -> isize
             );
             c.label(
                 rect(18, 77, w - 36, 24),
-                "Install VLC or set KITTIX_VLC to its folder.",
+                if missing {
+                    "Get it from VideoLAN, or install VLC 3 yourself."
+                } else {
+                    "Check your VLC installation or KITTIX_VLC folder."
+                },
                 14,
                 DIM,
                 false,
             );
-            c.bevel(rect(w / 2 - 48, 119, 96, 28), false, false);
-            c.label(rect(w / 2 - 48, 119, 96, 28), "Close", 14, GOLD, true);
+            if running {
+                c.fill(18, 105, (w - 36) * status as i32 / 100, 3, MINT);
+            }
+            c.bevel(rect(w / 2 - 104, 119, 208, 28), false, false);
+            c.label(rect(w / 2 - 104, 119, 208, 28), &action, 14, GOLD, true);
             EndPaint(win, &ps);
             0
         }
-        WM_KEYDOWN if wp == 13 || wp == 27 => {
-            PostMessageW(win, WM_CLOSE, 0, 0);
-            0
-        }
-        WM_LBUTTONUP => {
+        WM_KEYDOWN | WM_LBUTTONUP => {
             let x = lp as i16 as i32;
             let y = (lp >> 16) as i16 as i32;
-            if (y < HEAD && x > w - 36) || ((119..147).contains(&y) && (x - w / 2).abs() < 48) {
+            if running {
+                return 0;
+            }
+            if (msg == WM_KEYDOWN && wp == 27) || (msg == WM_LBUTTONUP && y < HEAD && x > w - 36) {
                 PostMessageW(win, WM_CLOSE, 0, 0);
+            } else if (msg == WM_KEYDOWN && wp == 13)
+                || (msg == WM_LBUTTONUP && (119..147).contains(&y) && (x - w / 2).abs() < 104)
+            {
+                if missing {
+                    BOOT.with_borrow_mut(|j| {
+                        *j = Some(std::thread::spawn(|| {
+                            components::install(components::Kind::Playback, &BOOT_PROGRESS)
+                        }))
+                    });
+                    SetTimer(win, 42, 100, Option::None);
+                } else {
+                    PostMessageW(win, WM_CLOSE, 0, 0);
+                }
             }
             0
         }

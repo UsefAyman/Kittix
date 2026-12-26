@@ -142,6 +142,9 @@ pub(super) unsafe fn exercise(win: HWND) {
         assert!(a.settings.library.mix.is_empty());
     });
     click(win, Dismiss);
+    if std::env::var_os("KITTIX_TEST_ADDONS").is_some() {
+        test_addons(win);
+    }
     if let Some(clip) = std::env::var_os("KITTIX_TEST_CLIP") {
         playback(win, clip.into());
     }
@@ -489,4 +492,48 @@ unsafe fn test_formats(win: HWND, dir: PathBuf) {
             std::thread::sleep(std::time::Duration::from_millis(15))
         }
     }
+}
+
+unsafe fn test_addons(win: HWND) {
+    use components::Kind::{Media, Themes};
+    assert!(!Media.available() && !Themes.available());
+    let wait = || {
+        let start = Instant::now();
+        while inspect(|a| a.addons.job.is_some()) {
+            APP.with(|v| v.borrow_mut().as_mut().unwrap().poll_addons());
+            assert!(start.elapsed().as_secs() < 940);
+            std::thread::sleep(std::time::Duration::from_millis(80));
+        }
+    };
+    let act = |action| APP.with(|s| s.borrow_mut().as_mut().unwrap().act(action));
+    act(Quick);
+    assert!(inspect(|a| a.panel.page == Page::Component(Media, false)));
+    click(win, Row(1));
+    assert!(!Media.available());
+    act(Quick);
+    click(win, Row(0));
+    wait();
+    assert!(Media.managed(), "{}", inspect(|a| a.panel.foot.clone()));
+    assert!(inspect(|a| a.editor.open));
+    act(Quick);
+    act(Prefs);
+    click(win, Row(0));
+    assert!(inspect(|a| a.panel.page == Page::Addons));
+    click(win, Row(1));
+    click(win, Row(0));
+    wait();
+    assert!(ui::has_themes(), "{}", inspect(|a| a.panel.foot.clone()));
+    act(Act::Themes);
+    click(win, Row(4));
+    assert_eq!(inspect(|a| a.settings.library.theme), 4);
+    for (row, component) in [(1, Themes), (0, Media)] {
+        act(Prefs);
+        click(win, Row(0));
+        click(win, Row(row));
+        click(win, Row(0));
+        wait();
+        assert!(!component.available());
+    }
+    assert_eq!(inspect(|a| a.settings.library.theme), 0);
+    click(win, Dismiss);
 }

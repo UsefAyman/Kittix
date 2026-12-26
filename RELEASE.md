@@ -1,11 +1,15 @@
-﻿# Kittix 0.7.1 for Windows x64
+# Kittix 0.7.2 for Windows x64
 
-[Source tag](https://github.com/usefayman/Kittix/tree/v0.7.1) · [Player guide](GUIDE.md)
+[Windows downloads](https://github.com/usefayman/Kittix/releases/tag/v0.7.2) · [Player guide](GUIDE.md)
 
-The Windows packages are unsigned and remain in draft. The source tag is public.
+## New in 0.7.2
 
-## Installation
-Extract the entire portable ZIP or run Setup. Both include libVLC, FFmpeg and FFprobe. Setup creates a Start menu shortcut, offers desktop and file registration options, and registers an uninstaller in Installed apps. Confirm defaults in Windows Settings. Setup refuses to overwrite an existing copy.
+- A dark setup wizard with the pixel cat, shortcut options, component selection and progress.
+- Four core themes and two optional packs. Install Media Tools or Extra Themes in Setup or later from Preferences. Both start unchecked.
+- Direct downloads from VideoLAN, Gyan and the Kittix repository. Each file is verified against the compiled manifest before extraction.
+- Existing external VLC and FFmpeg installations remain separate. Setup and portable share the per-user component folder.
+
+Both builds are unsigned. Compare the SHA-256 checksums before running either download. The Setup and portable files do not redistribute VLC or FFmpeg. Missing VLC playback files require a separate 83 MB download. Media Tools adds about 115 MB and Extra Themes about 5 KB.
 
 ## New in 0.7.1
 
@@ -48,13 +52,9 @@ Included from 0.2.0
 - Mini player, screenshot capture, subtitle styling and optional episode intermissions.
 - Recent tapes, episode grouping, per-file track choices, a sleep timer, media keys, letter-key customization and four palettes.
 
-## Distribution review
+## Dependencies
 
-The candidate includes VLC 3.0.24 libraries and plugins, plus Gyan’s FFmpeg 9.0.2 full build and FFprobe. It contains VLC COPYING, AUTHORS and THANKS files and the FFmpeg license and build README.
-
-Before publishing binaries, verify the [VLC source](https://download.videolan.org/pub/videolan/vlc/3.0.24/) and [FFmpeg revision](https://github.com/FFmpeg/FFmpeg/commit/946fcce07b6dcd0331c8cc609192aeff5e1924f8) against the actual builds. Account for plugins, statically linked libraries, patches, build scripts and dependency notices. Provide the corresponding source and notices alongside the downloads. The upstream links alone do not establish coverage.
-
-Check clean installation and removal on Windows and visually inspect GPU playback during resizing, maximizing and restoring. Verify each download against `SHA256SUMS.txt`.
+Neither download includes VLC nor FFmpeg. Kittix obtains missing tools separately from their vendors. [See the prerequisites and manual installation steps](GUIDE.md#run). Rust dependency notices and standard library credits are included.
 
 ## Uninstall
 

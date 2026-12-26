@@ -35,13 +35,13 @@ fn shortcut(desktop: bool) -> Result<PathBuf> {
         Ok(PathBuf::from(dir?).join("Kittix.lnk"))
     }
 }
-fn root() -> Result<PathBuf> {
+pub fn root() -> Result<PathBuf> {
     Ok(
         PathBuf::from(env::var_os("LOCALAPPDATA").context("LOCALAPPDATA unavailable")?)
             .join(r"Programs\Kittix"),
     )
 }
-pub fn install() -> Result<()> {
+pub fn install(desktop: bool, assoc: bool, tools: bool, themes: bool) -> Result<()> {
     let dir = root()?;
     let exe = dir.join("Kittix.exe");
     let uninstall = dir.join("Uninstall.exe");
@@ -54,15 +54,17 @@ pub fn install() -> Result<()> {
         !dir.exists() && !start.exists(),
         "Kittix already exists. Uninstall the previous version or choose the portable ZIP."
     );
-    if !dialog(&format!("Install Kittix {} for this account?\n\n{}\n\nIncludes playback libraries, editing tools and a Start menu shortcut.",env!("CARGO_PKG_VERSION"),dir.display()),true){return Ok(())}
-    let desktop = dialog("Create a desktop shortcut?", true);
     if desktop {
         ensure!(
             !shortcut(true)?.exists(),
             "A desktop shortcut already exists."
         )
     }
-    let assoc=dialog("Register Kittix for video and audio files?\n\nWindows Default Apps will open after setup so you can choose the file types.",true);
+    ensure!(
+        RegKey::predef(HKEY_CURRENT_USER).open_subkey(KEY).is_err(),
+        "Kittix is already registered in Installed apps."
+    );
+    wizard::dependencies(tools, themes)?;
     extract(&dir)?;
     let user = RegKey::predef(HKEY_CURRENT_USER);
     let entry = user.create_subkey(KEY)?.0;
@@ -92,9 +94,9 @@ pub fn install() -> Result<()> {
         )?;
     }
     if assoc {
-        associations::choose(&exe)?;
+        associations::register(&exe)?;
     }
-    dialog("Kittix is ready. Open it from Start.", false);
+
     Ok(())
 }
 fn unregister(user: &RegKey, exe: &Path) -> Result<()> {
@@ -168,6 +170,11 @@ pub fn uninstall() -> Result<()> {
         "Installation mismatch"
     );
     if !dialog("Close Kittix first. Remove Kittix and its shortcuts?\n\nYour settings and personal media will stay on this PC.",true){return Ok(())}
+    use crate::components::Kind::{Media, Playback, Themes};
+    let packs = [Media, Themes, Playback];
+    if packs.iter().any(|k|k.managed()) && dialog("Remove components downloaded by Kittix too?\n\nPortable copies may still use them. External tools remain untouched.",true){
+        for k in packs {if k.managed(){crate::components::remove_owned(k)?;}}
+    }
     env::set_current_dir(root.parent().unwrap())?;
     let mut dirs = std::collections::BTreeSet::new();
     let paths = FILES

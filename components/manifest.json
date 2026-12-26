@@ -32,7 +32,7 @@
       "id": "themes",
       "version": "1",
       "required": false,
-      "url": "https://raw.githubusercontent.com/usefayman/Kittix/v0.7.2/components/themes-v1.json",
+      "url": "https://raw.githubusercontent.com/usefayman/Kittix/16066941d3adc9228bd75147b5abfceb2470b814/components/themes-v1.json",
       "bytes": 4831,
       "sha256": "f1c59a3572b29b227cc45076490429bc37a8c4c442c9f33f0bcf2507421da7e3",
       "prefix": "",

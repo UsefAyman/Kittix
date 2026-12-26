@@ -355,6 +355,17 @@ impl Canvas {
                 false,
             );
         }
+        if p.page == Page::Addons && a.addons.job.is_some() {
+            let progress = a.addons.percent();
+            self.fill(x + 12, y + height - foot - 4, width - 24, 3, INK);
+            self.fill(
+                x + 12,
+                y + height - foot - 4,
+                (width - 24) * progress as i32 / 100,
+                3,
+                MINT,
+            );
+        }
         if p.rows.len() > p.count {
             let track = p.count as i32 * row_h;
             let thumb = (track * p.count as i32 / p.rows.len() as i32).max(6);

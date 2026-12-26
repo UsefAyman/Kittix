@@ -1,4 +1,4 @@
-# Kittix 0.7.1 player guide
+# Kittix 0.7.2 player guide
 
 A Windows x64 local player written in Rust with a compact pixel interface and a 52-pixel playback strip.
 
@@ -6,9 +6,17 @@ A Windows x64 local player written in Rust with a compact pixel interface and a 
 
 ## Run
 
-For the portable edition, extract the whole ZIP to a new folder and start Kittix.exe. Keep vlc, ffmpeg.exe and ffprobe.exe beside it. The installer asks before creating a per-user copy in %LOCALAPPDATA%\Programs\Kittix, a Start menu shortcut, an optional desktop shortcut and optional file associations. It leaves default application choices alone. Neither edition requires admin rights. The installer will stop if the destination already exists.
+Run Setup and choose your shortcuts and registration preferences, or extract the portable ZIP and start Kittix.exe. Setup installs for your account in `%LOCALAPPDATA%\Programs\Kittix`. It stops if the destination exists. Close the player and uninstall an older Kittix installation before installing again.
 
-The smaller development executable uses 64-bit VLC 3 in C:\Program Files\VideoLAN\VLC, or a folder specified in KITTIX_VLC. It also recognizes FFmpeg in the user's WinGet links directory. The capture and editing tools use FFmpeg and FFprobe from the same directory. These builds were tested with FFmpeg 9. The local builds are unsigned.
+Kittix uses [VLC 3 x64](https://www.videolan.org/vlc/download-windows.html) from `C:\Program Files\VideoLAN\VLC`, a `vlc` folder beside the player, or the folder set in `KITTIX_VLC`. For export, capture, previews and dialogue search, use [FFmpeg and FFprobe](https://ffmpeg.org/download.html) together beside the player or in your user WinGet Links directory.
+
+Setup reuses recognized tools and fetches missing VLC 3 playback files directly from VideoLAN. Portable users can select Download VLC at first launch. No administrator access is required. A network connection is needed for missing components. Kittix uses Windows System32 curl and checks the byte count and SHA-256 digest of every download.
+
+### Optional Features / Add-ons
+
+Both optional boxes start unchecked. Choose **Media Tools** for FFmpeg and FFprobe from Gyan’s Essentials build, or **Extra Themes** for seven more styles and matching transport icons. To install later, press comma, select Optional Features / Add-ons and choose a pack. The progress bar tracks the download and extraction. Quick Edit, recording and dialogue search offer the same installation prompt on first use.
+
+Kittix stores downloads in `%LOCALAPPDATA%\Kittix\components`. Close the editor and finish recording before removing Media Tools. Removing Extra Themes switches an active extra theme to Midnight. External tools are never removed. The uninstaller asks whether to keep downloaded components for portable copies. Settings and media remain in place.
 
 ## Watch
 
@@ -121,7 +129,7 @@ Load SRT, ASS, SSA, VTT and SUB files from CC, or drop them during playback. Kit
 
 ## Personalization and data
 
-Settings > Themes previews all eleven styles. Honeycomb pairs hexagonal controls with amber and plum. Fern Hollow uses leaf shapes and forest greens. Cherry Pop uses heart motifs and candy pink. Star Atlas uses four-point stars and icy blue on indigo. Neon Arcade uses neon outlines and a diamond handle, Tidal Pool has rounded buttons and a pearl, and Campfire has stepped chevrons and a flame. Midnight has the original beveled buttons. Matcha has leaf shapes, Strawberry Milk has hearts and VHS Sunset has striped transport controls. Optional intermission gives eight seconds to cancel the next episode. Repeat takes priority over auto-play. The sleep timer pauses playback without changing PC power settings. During playback, choose T > Sleep timer > End of this file to stop once before repeat or auto-play. Switching files or stopping cancels this option.
+Settings > Themes previews four core styles and seven additional styles when installed. Honeycomb pairs hexagonal controls with amber and plum. Fern Hollow uses leaf shapes and forest greens. Cherry Pop uses heart motifs and candy pink. Star Atlas uses four-point stars and icy blue on indigo. Neon Arcade uses neon outlines and a diamond handle, Tidal Pool has rounded buttons and a pearl, and Campfire has stepped chevrons and a flame. Midnight has the original beveled buttons. Matcha has leaf shapes, Strawberry Milk has hearts and VHS Sunset has striped transport controls. Optional intermission gives eight seconds to cancel the next episode. Repeat takes priority over auto-play. The sleep timer pauses playback without changing PC power settings. During playback, choose T > Sleep timer > End of this file to stop once before repeat or auto-play. Switching files or stopping cancels this option.
 
 The tape shelf remembers up to 50 paths. Press R, then Space to pin or unpin up to 12 favorites. Gold stars mark pins. The thin mint strip on each unfinished tape shows progress after the next saved checkpoint. Ctrl+F searches the shelf.
 
@@ -131,7 +139,7 @@ In-progress movies show a timestamp after 15 seconds watched with over 30 second
 
 ## Development and tests
 
-Use Rust MSVC x64 and the Windows SDK including rc.exe. Run cargo build --release --offline with dependencies cached, or omit --offline on a connected machine. The installer is a separate Cargo package under installer. Use package.ps1 to rebuild local archives after staging matching Windows VLC 3 and FFmpeg binaries.
+Use Rust MSVC x64 and the Windows SDK including rc.exe. Run cargo build --release --offline with dependencies cached, or omit --offline on a connected machine. The installer is a separate Cargo package under installer. Use package.ps1 to rebuild local archives without redistributing media runtimes.
 
 Run cargo test and cargo clippy. The ignored native_controls test requires VLC. For the full suite set KITTIX_TEST_CLIP to a 12-second test MKV with chapters at 0, 4 and 8 seconds, an audio track and a 16:9 landscape frame. Native tests write sample captures and exports beside the clip. Use a disposable 640x360 sample with embedded text subtitles and a matching SRT sidecar containing the word playback during the first 10 seconds. Optionally set KITTIX_TEST_SECOND to a second video at least two seconds long. Set KITTIX_TEST_FORMATS to a directory of video samples and silent.* audio samples. Run cargo test -- --include-ignored.
 
@@ -139,4 +147,4 @@ Run --smoke in a scratch directory to capture the interface. Pass one local clip
 
 ## Limits
 
-Windows only. Local folder enumeration is synchronous. Unmapped glyphs use Unicode fallback. Old VLC handles can finish closing after the window disappears. Rapid switching can still wait if four decoders are shutting down. The Windows release candidate is unsigned. See the [release notes](RELEASE.md) for distribution status.
+Windows only. Local folder enumeration is synchronous. Unmapped glyphs use Unicode fallback. Old VLC handles can finish closing after the window disappears. Rapid switching can still wait if four decoders are shutting down. The Windows build is unsigned. See the [release notes](RELEASE.md) for distribution status.
