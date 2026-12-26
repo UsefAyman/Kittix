@@ -17,7 +17,6 @@ use std::{
 pub enum Kind {
     Playback,
     Media,
-    Themes,
 }
 use Kind::*;
 #[derive(Deserialize)]
@@ -47,7 +46,6 @@ impl Kind {
         let id = match self {
             Playback => "playback",
             Media => "media",
-            Themes => "themes",
         };
         c.components.iter().find(|m| m.id == id).unwrap()
     }
@@ -80,7 +78,6 @@ impl Kind {
                 .into_iter()
                 .flatten()
                 .find(|p| p.join("ffmpeg.exe").is_file() && p.join("ffprobe.exe").is_file()),
-            Themes => None,
         }
     }
     pub fn path(self) -> Option<PathBuf> {
@@ -173,9 +170,7 @@ fn fetch(m: &Spec, dest: &Path, progress: &AtomicUsize) -> Result<()> {
 }
 fn unpack(k: Kind, archive: &Path, stage: &Path, progress: &AtomicUsize) -> Result<()> {
     let m = k.spec();
-    if k == Themes {
-        fs::rename(archive, stage.join("themes.json"))?;
-    } else {
+    {
         let mut z = zip::ZipArchive::new(fs::File::open(archive)?)?;
         let len = z.len();
         for i in 0..len {
@@ -255,20 +250,13 @@ mod tests {
     use super::*;
     #[test]
     fn catalog_integrity() {
-        for k in [Playback, Media, Themes] {
+        for k in [Playback, Media] {
             let m = k.spec();
             assert!(m.url.starts_with("https://"));
             assert_eq!(m.sha256.len(), 64);
             assert_eq!(m.required, k == Playback);
             assert!(check(m, m.bytes, Sha256::new()).is_err());
         }
-        let bytes = include_bytes!("../components/themes-v1.json");
-        check(
-            Themes.spec(),
-            bytes.len() as _,
-            Sha256::new_with_prefix(bytes),
-        )
-        .unwrap();
         assert!(remove(Playback).is_err());
     }
 }

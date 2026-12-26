@@ -4,6 +4,57 @@ pub const LABELS: [&str; 7] = [
     "Media", "Playback", "Audio", "Video", "Tools", "View", "Help",
 ];
 impl App {
+    // Only explicit navigation rows may expand. Never execute a command
+    // (including a download, file picker or playback action) on hover.
+    fn expandable(&self, i: usize) -> bool {
+        self.panel.binding.is_none()
+            && self.panel.rows.get(i).is_some_and(|row| {
+                row.hint.trim() == ">"
+                    && matches!(
+                        row.cmd,
+                        Go(Speed | VideoOptions | SubStyle | Themes | Keys | Sleep)
+                            | PageLink(
+                                Page::Devices | Page::Info | Page::Welcome(_) | Page::Addons
+                            )
+                            | panel::Cmd::Do(Feature::Show(Tab::Sources(_)))
+                    )
+            })
+    }
+
+    pub unsafe fn menu_motion(&mut self, target: Act) {
+        if self.pressed != None || !self.panel.open() {
+            return;
+        }
+        self.panel.pending = Option::None;
+        self.panel.switched = false;
+        match target {
+            Classic(id)
+                if self.panel.menu_root.is_some() && self.panel.page != Page::Classic(id) =>
+            {
+                self.act(target);
+                self.hover = target;
+                self.panel.switched = true;
+            }
+            Row(i) if self.expandable(i) => self.panel.pending = Some((i, Instant::now())),
+            _ => {}
+        }
+    }
+
+    pub unsafe fn expand_pending(&mut self) {
+        let Some((i, since)) = self.panel.pending else {
+            return;
+        };
+        if since.elapsed().as_millis() < 300 {
+            return;
+        }
+        self.panel.pending = Option::None;
+        if self.hover == Row(i) && self.pressed == None && self.expandable(i) {
+            let root = self.panel.menu_root;
+            self.activate(i, false);
+            self.panel.menu_root = root;
+        }
+    }
+
     pub fn classic(&mut self, id: usize) {
         let p = &mut self.panel;
         p.caption = LABELS[id].into();

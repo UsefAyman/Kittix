@@ -71,6 +71,9 @@ pub struct Row {
 #[derive(Default)]
 pub struct Panel {
     pub page: Page,
+    pub menu_root: Option<usize>,
+    pub switched: bool,
+    pub pending: Option<(usize, Instant)>,
     pub rows: Vec<Row>,
     pub caption: String,
     pub foot: String,
@@ -92,6 +95,9 @@ impl Panel {
     pub fn dismiss(&mut self) {
         self.search = Option::None;
         self.page = Page::Closed;
+        self.menu_root = Option::None;
+        self.switched = false;
+        self.pending = Option::None;
         self.rows.clear();
         self.selected.clear();
         self.anchor = Option::None;
@@ -242,6 +248,13 @@ impl App {
         p.binding = Option::None;
         p.search = Option::None;
         p.rows.clear();
+        p.menu_root = if let Page::Classic(id) = page {
+            Some(id)
+        } else {
+            Option::None
+        };
+        p.pending = Option::None;
+        p.switched = false;
         p.page = page;
         p.pos = 0;
         p.offset = 0;
@@ -348,15 +361,6 @@ impl App {
             Page::Themes | Page::Picker => {
                 p.caption = "Themes".into();
                 for (i, name) in ui::NAMES.into_iter().enumerate() {
-                    if i >= 4 && !ui::has_themes() {
-                        p.push(
-                            "Get 7 extra themes and icon sets",
-                            "5 KB",
-                            PageLink(Page::Component(components::Kind::Themes, false)),
-                            false,
-                        );
-                        break;
-                    }
                     p.push(name, "", Palette(i), self.settings.library.theme == i)
                 }
             }

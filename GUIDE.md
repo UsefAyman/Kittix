@@ -1,4 +1,4 @@
-# Kittix 0.7.2 player guide
+# Kittix 0.7.3 player guide
 
 A Windows x64 local player written in Rust with a compact pixel interface and a 52-pixel playback strip.
 
@@ -14,11 +14,13 @@ Setup reuses recognized tools and fetches missing VLC 3 playback files directly 
 
 ### Optional Features / Add-ons
 
-Both optional boxes start unchecked. Choose **Media Tools** for FFmpeg and FFprobe from Gyan’s Essentials build, or **Extra Themes** for seven more styles and matching transport icons. To install later, press comma, select Optional Features / Add-ons and choose a pack. The progress bar tracks the download and extraction. Quick Edit, recording and dialogue search offer the same installation prompt on first use.
+All 11 themes and their transport icons come with the player. Setup preselects the desktop shortcut, file registration and Media Tools. Clear **Media Tools** to skip downloading FFmpeg and FFprobe from Gyan’s Essentials build. To install later, press comma, select Optional Features / Add-ons and choose Media Tools. The progress bar tracks the download and extraction. Quick Edit, recording and dialogue search offer the same installation prompt on first use.
 
-Kittix stores downloads in `%LOCALAPPDATA%\Kittix\components`. Close the editor and finish recording before removing Media Tools. Removing Extra Themes switches an active extra theme to Midnight. External tools are never removed. The uninstaller asks whether to keep downloaded components for portable copies. Settings and media remain in place.
+Kittix stores downloads in `%LOCALAPPDATA%\Kittix\components`. Close the editor and finish recording before removing Media Tools. External tools are never removed. The uninstaller asks whether to keep downloaded components for portable copies. Settings and media remain in place.
 
 ## Watch
+
+Click Media once and move the pointer across Playback, Audio or any other menu heading. Pause over an arrow for about a third of a second to expand it. Press Esc to dismiss.
 
 Click the cat or drop a file, group of files or folder. Use the top-left menu, right click or the three dots to open Playback. Drag the title bar to move, double-click to maximize or restore, drag an edge to resize. Double-click the video or press F11 for fullscreen. The floating menu, controls and cursor disappear after 2.2 seconds of inactivity. Move the mouse to bring them back. Playback keeps the full monitor area and preserves the source aspect ratio. Menus and active drags keep controls visible.
 

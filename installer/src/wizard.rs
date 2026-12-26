@@ -16,15 +16,12 @@ use windows_sys::{
     },
 };
 
-use crate::components::Kind::{Media, Playback, Themes};
+use crate::components::Kind::{Media, Playback};
 use std::sync::atomic::{AtomicUsize, Ordering};
 static PROGRESS: AtomicUsize = AtomicUsize::new(0);
 static CURRENT: AtomicUsize = AtomicUsize::new(0);
-pub fn dependencies(tools: bool, themes: bool) -> Result<()> {
-    for (i, (part, selected)) in [(Playback, true), (Media, tools), (Themes, themes)]
-        .into_iter()
-        .enumerate()
-    {
+pub fn dependencies(tools: bool) -> Result<()> {
+    for (i, (part, selected)) in [(Playback, true), (Media, tools)].into_iter().enumerate() {
         if selected && !part.available() {
             CURRENT.store(i + 1, Ordering::Relaxed);
             crate::components::install(part, &PROGRESS)
@@ -47,16 +44,15 @@ const BACK: i32 = 3;
 const DESK: i32 = 4;
 const ASSOC: i32 = 5;
 const TOOLS: i32 = 6;
-const PACK: i32 = 7;
 const DONE: u32 = WM_APP + 1;
 struct State {
     page: usize,
-    options: [bool; 4],
+    options: [bool; 3],
     job: Option<thread::JoinHandle<Result<()>>>,
     error: String,
     step: i32,
 }
-thread_local! {static UI:RefCell<State>=const { RefCell::new(State{page:0,options:[false,false,false,false],job:None,error:String::new(),step:0}) };}
+thread_local! {static UI:RefCell<State>=const { RefCell::new(State{page:0,options:[true;3],job:None,error:String::new(),step:0}) };}
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain([0]).collect()
 }
@@ -116,187 +112,197 @@ unsafe fn paint(hwnd: HWND, s: &State) {
     let bmp = CreateCompatibleBitmap(d, 720, 444);
     let old = SelectObject(dc, bmp);
     fill(dc, rect(0, 0, 720, 444), BG);
-    fill(dc, rect(0, 0, 190, 444), SIDE);
-    for (i, row) in logo::PIXELS.iter().enumerate() {
-        for (j, ch) in row.bytes().enumerate() {
-            let color = match ch {
-                b'#' => 0x1b1010,
-                b'g' => GOLD,
-                b'o' => 0x4673d2,
-                b'w' => 0xade7ff,
-                b'm' => MINT,
-                b'p' => 0x879bff,
-                b't' => 0x383518,
-                _ => continue,
+    if s.page == 0 {
+        // The indexed Windows bitmap has a 14-byte file header, a 40-byte
+        // DIB header and 256 RGBQUADs. Align the palette for GDI.
+        let poster = include_bytes!("../welcome.bmp");
+        let mut info = [0u32; 266];
+        std::ptr::copy_nonoverlapping(poster.as_ptr().add(14), info.as_mut_ptr().cast(), 1064);
+        StretchDIBits(
+            dc,
+            0,
+            0,
+            720,
+            374,
+            0,
+            0,
+            720,
+            374,
+            poster.as_ptr().add(1078).cast(),
+            info.as_ptr().cast(),
+            DIB_RGB_COLORS,
+            SRCCOPY,
+        );
+        fill(dc, rect(0, 374, 720, 1), LINE);
+        label(
+            dc,
+            rect(132, 384, 425, 40),
+            "Choose components on the next screen",
+            15,
+            false,
+            DIM,
+            true,
+        );
+    } else {
+        fill(dc, rect(0, 0, 190, 444), SIDE);
+        for (i, row) in logo::PIXELS.iter().enumerate() {
+            for (j, ch) in row.bytes().enumerate() {
+                let color = match ch {
+                    b'#' => 0x1b1010,
+                    b'g' => GOLD,
+                    b'o' => 0x4673d2,
+                    b'w' => 0xade7ff,
+                    b'm' => MINT,
+                    b'p' => 0x879bff,
+                    b't' => 0x383518,
+                    _ => continue,
+                };
+                fill(dc, rect(39 + j as i32 * 7, 38 + i as i32 * 7, 7, 7), color)
+            }
+        }
+        for (x, y) in [(29, 60), (154, 118), (142, 37)] {
+            fill(dc, rect(x - 4, y, 9, 1), GOLD);
+            fill(dc, rect(x, y - 4, 1, 9), GOLD)
+        }
+        label(dc, rect(0, 148, 190, 42), "Kittix", 30, true, TEXT, true);
+        label(
+            dc,
+            rect(0, 190, 190, 24),
+            concat!("WINDOWS   /   ", env!("CARGO_PKG_VERSION")),
+            12,
+            true,
+            DIM,
+            true,
+        );
+        for (i, item) in ["Welcome", "Components", "Install", "Finish"]
+            .iter()
+            .enumerate()
+        {
+            let y = 239 + 35 * i as i32;
+            let active = match s.page {
+                3 => 2,
+                4 => 3,
+                p => p,
             };
-            fill(dc, rect(39 + j as i32 * 7, 38 + i as i32 * 7, 7, 7), color)
-        }
-    }
-    for (x, y) in [(29, 60), (154, 118), (142, 37)] {
-        fill(dc, rect(x - 4, y, 9, 1), GOLD);
-        fill(dc, rect(x, y - 4, 1, 9), GOLD)
-    }
-    label(dc, rect(0, 148, 190, 42), "Kittix", 30, true, TEXT, true);
-    label(
-        dc,
-        rect(0, 190, 190, 24),
-        "WINDOWS   /   0.7.2",
-        12,
-        true,
-        DIM,
-        true,
-    );
-    for (i, item) in ["Welcome", "Components", "Install", "Finish"]
-        .iter()
-        .enumerate()
-    {
-        let y = 259 + 35 * i as i32;
-        let active = match s.page {
-            3 => 2,
-            4 => 3,
-            p => p,
-        };
-        let c = if i == active {
-            GOLD
-        } else if i < active {
-            MINT
-        } else {
-            DIM
-        };
-        fill(dc, rect(39, y + 8, 8, 8), c);
-        label(dc, rect(61, y, 120, 26), item, 16, i == active, c, false);
-    }
-    let title = [
-        "Welcome to Kittix",
-        "Select components",
-        "Ready to install",
-        "Installing Kittix",
-        "You’re all set",
-    ][s.page];
-    label(dc, rect(226, 40, 474, 50), title, 30, true, TEXT, false);
-    let text = |y: i32, st: &str| label(dc, rect(228, y, 452, 88), st, 16, false, DIM, false);
-    match s.page {
-        0 => {
-            text(106,"Play local movies and music, find a line of dialogue and turn your favorite scenes into clips.");
-            label(
-                dc,
-                rect(228, 188, 450, 32),
-                "For this Windows account",
-                18,
-                true,
-                MINT,
-                false,
-            );
-            text(226,"Setup adds Kittix to your Start menu. Choose shortcuts, file associations and add-ons on the next screen.");
-            text(
-                304,
-                "Only selected extras are downloaded. You can add them later in Settings.",
-            );
-        }
-        1 => {
-            text(
-                89,
-                if Playback.available() {
-                    "Playback ready   ·   VLC detected"
-                } else {
-                    "Required   ·   VLC 3 playback from VideoLAN (83 MB)"
-                },
-            );
-            if Media.available() {
-                text(220, "Media Tools already available");
-            }
-            if Themes.available() {
-                text(263, "Extra Themes already installed");
-            }
-            text(
-                312,
-                "Your default apps stay unchanged. Add-ons can be removed later in Settings.",
-            );
-        }
-        2 => {
-            label(
-                dc,
-                rect(228, 99, 445, 22),
-                "Install location",
-                15,
-                true,
-                MINT,
-                false,
-            );
-            label(
-                dc,
-                rect(228, 125, 452, 56),
-                &setup::root().unwrap_or_default().display().to_string(),
-                15,
-                false,
-                TEXT,
-                false,
-            );
-            let mut list = vec![];
-            if !Playback.available() {
-                list.push("VLC 3   ·   83 MB from VideoLAN");
-            }
-            if s.options[2] && !Media.available() {
-                list.push("Media Tools   ·   115 MB from Gyan");
-            }
-            if s.options[3] && !Themes.available() {
-                list.push("Extra Themes   ·   5 KB from Kittix");
-            }
-            if list.is_empty() {
-                text(192, "No additional downloads required.");
+            let c = if i == active {
+                GOLD
+            } else if i < active {
+                MINT
             } else {
-                text(178, &list.join("\n"));
-                text(276,"These downloads are verified before installation. Components are stored in your local Kittix folder.");
-            }
-            if !s.error.is_empty() {
-                fill(dc, rect(216, 178, 491, 180), BG);
-                label(
-                    dc,
-                    rect(228, 184, 448, 170),
-                    &s.error,
-                    15,
-                    false,
-                    GOLD,
-                    false,
+                DIM
+            };
+            fill(dc, rect(39, y + 8, 8, 8), c);
+            label(dc, rect(61, y, 120, 26), item, 16, i == active, c, false);
+        }
+        let title = [
+            "Welcome to Kittix",
+            "Select components",
+            "Ready to install",
+            "Installing Kittix",
+            "You’re all set",
+        ][s.page];
+        label(dc, rect(226, 40, 474, 50), title, 30, true, TEXT, false);
+        let text = |y: i32, st: &str| label(dc, rect(228, y, 452, 88), st, 16, false, DIM, false);
+        match s.page {
+            1 => {
+                text(
+                    89,
+                    if Playback.available() {
+                        "Playback ready   ·   VLC detected"
+                    } else {
+                        "Required   ·   VLC 3 playback from VideoLAN (83 MB)"
+                    },
+                );
+                if Media.available() {
+                    text(220, "Media Tools already available");
+                }
+                text(264, "All 11 themes and icon sets are included.");
+                text(
+                    312,
+                    "Your default apps stay unchanged. Add-ons can be removed later in Settings.",
                 );
             }
-        }
-        3 => {
-            let n = CURRENT.load(Ordering::Relaxed);
-            let pct = PROGRESS.load(Ordering::Relaxed);
-            let item = [
-                "Installing application files",
-                "VLC playback",
-                "Media Tools",
-                "Extra Themes",
-            ][n];
-            text(
-                110,
-                &if n == 0 {
-                    item.to_string()
+            2 => {
+                label(
+                    dc,
+                    rect(228, 99, 445, 22),
+                    "Install location",
+                    15,
+                    true,
+                    MINT,
+                    false,
+                );
+                label(
+                    dc,
+                    rect(228, 125, 452, 56),
+                    &setup::root().unwrap_or_default().display().to_string(),
+                    15,
+                    false,
+                    TEXT,
+                    false,
+                );
+                let mut list = vec![];
+                if !Playback.available() {
+                    list.push("VLC 3   ·   83 MB from VideoLAN");
+                }
+                if s.options[2] && !Media.available() {
+                    list.push("Media Tools   ·   115 MB from Gyan");
+                }
+                if list.is_empty() {
+                    text(192, "No additional downloads required.");
                 } else {
-                    format!("{item}    {pct}%")
-                },
-            );
-            fill(dc, rect(228, 219, 445, 6), LINE);
-            if n == 0 {
-                fill(dc, rect(228 + s.step, 219, 75, 6), MINT);
-            } else {
-                fill(dc, rect(228, 219, 445 * pct as i32 / 100, 6), MINT);
+                    text(178, &list.join("\n"));
+                    text(276,"These downloads are verified before installation. Components are stored in your local Kittix folder.");
+                }
+                if !s.error.is_empty() {
+                    fill(dc, rect(216, 178, 491, 180), BG);
+                    label(
+                        dc,
+                        rect(228, 184, 448, 170),
+                        &s.error,
+                        15,
+                        false,
+                        GOLD,
+                        false,
+                    );
+                }
             }
-            text(
-                255,
-                "Please keep this window open while Setup verifies and installs your files.",
-            );
-        }
-        _ => {
-            text(110, "Kittix is installed. Open it from your Start menu.");
-            if s.options[1] {
-                text(200,"Choose Kittix in Settings → Apps → Default apps to make it your player for selected file types.");
+            3 => {
+                let n = CURRENT.load(Ordering::Relaxed);
+                let pct = PROGRESS.load(Ordering::Relaxed);
+                let item = [
+                    "Installing application files",
+                    "VLC playback",
+                    "Media Tools",
+                ][n];
+                text(
+                    110,
+                    &if n == 0 {
+                        item.to_string()
+                    } else {
+                        format!("{item}    {pct}%")
+                    },
+                );
+                fill(dc, rect(228, 219, 445, 6), LINE);
+                if n == 0 {
+                    fill(dc, rect(228 + s.step, 219, 75, 6), MINT);
+                } else {
+                    fill(dc, rect(228, 219, 445 * pct as i32 / 100, 6), MINT);
+                }
+                text(
+                    255,
+                    "Please keep this window open while Setup verifies and installs your files.",
+                );
+            }
+            _ => {
+                text(110, "Kittix is installed. Open it from your Start menu.");
+                if s.options[1] {
+                    text(200,"Choose Kittix in Settings → Apps → Default apps to make it your player for selected file types.");
+                }
             }
         }
+        fill(dc, rect(190, 365, 530, 1), LINE);
     }
-    fill(dc, rect(190, 365, 530, 1), LINE);
     BitBlt(d, 0, 0, 720, 444, dc, 0, 0, SRCCOPY);
     SelectObject(dc, old);
     DeleteObject(bmp);
@@ -305,14 +311,13 @@ unsafe fn paint(hwnd: HWND, s: &State) {
 }
 unsafe fn update(h: HWND) {
     let page = UI.with_borrow(|s| s.page);
-    for id in 1..=7 {
+    for id in 1..=TOOLS {
         let btn = GetDlgItem(h, id);
         let show = match id {
             NEXT => page != 3,
             BACK => page == 1 || page == 2,
             CANCEL => page < 3,
             TOOLS => page == 1 && !Media.available(),
-            PACK => page == 1 && !Themes.available(),
             _ => page == 1,
         };
         if id == NEXT {
@@ -392,7 +397,7 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: usize, lp: isize) -> isize
                 DestroyWindow(h);
                 return 0;
             }
-            if (DESK..=PACK).contains(&id) && page == 1 {
+            if (DESK..=TOOLS).contains(&id) && page == 1 {
                 UI.with_borrow_mut(|s| s.options[(id - DESK) as usize] ^= true);
                 InvalidateRect(GetDlgItem(h, id), null(), 0);
                 return 0;
@@ -405,10 +410,10 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: usize, lp: isize) -> isize
                 if id == NEXT {
                     s.page += 1;
                     if page == 2 {
-                        let [desk, assoc, tools, themes] = s.options;
+                        let [desk, assoc, tools] = s.options;
                         let win = h as usize;
                         s.job = Some(thread::spawn(move || {
-                            let result = setup::install(desk, assoc, tools, themes);
+                            let result = setup::install(desk, assoc, tools);
                             PostMessageW(win as HWND, DONE, 0, 0);
                             result
                         }));
@@ -502,14 +507,7 @@ pub fn run() -> Result<()> {
                 212,
                 456,
             ),
-            (
-                PACK,
-                "Extra Themes   ·   7 palettes and icon sets   (5 KB)",
-                225,
-                255,
-                456,
-            ),
-            (CANCEL, "Cancel", 228, 384, 98),
+            (CANCEL, "Cancel", 24, 384, 98),
             (BACK, "Back", 460, 384, 99),
             (NEXT, "Next", 571, 384, 112),
         ] {

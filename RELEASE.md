@@ -1,6 +1,14 @@
-# Kittix 0.7.2 for Windows x64
+# Kittix 0.7.3 for Windows x64
 
-[Windows downloads](https://github.com/usefayman/Kittix/releases/tag/v0.7.2) · [Player guide](GUIDE.md)
+[Windows downloads](https://github.com/usefayman/Kittix/releases/tag/v0.7.3) · [Player guide](GUIDE.md)
+
+## New in 0.7.3
+
+- Click Media once, then glide across the menu headings. Pause on an arrow for about 300 ms to expand it. Commands still require a click or keyboard selection.
+- All eleven themes and matching playback icons are built into both editions.
+- Setup opens with the movie-night poster. The desktop shortcut, file registration and optional Media Tools start checked. Uncheck anything you want to skip. Windows retains your default apps.
+
+Both downloads are unsigned. Verify them against SHA256SUMS.txt. Setup reuses compatible tools or downloads missing VLC playback files (83 MB) and selected Media Tools (115 MB) directly from their vendors. The portable edition offers missing tools on demand. Uninstall an older Setup installation first. Your settings and history stay in place.
 
 ## New in 0.7.2
 

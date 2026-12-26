@@ -1,5 +1,5 @@
 use super::*;
-use components::Kind::{self, Media, Themes};
+use components::Kind::{self, Media};
 use panel::Cmd;
 use std::{
     sync::{
@@ -39,19 +39,11 @@ impl App {
     pub fn addon_page(&mut self, page: Page) {
         let p = &mut self.panel;
         if let Page::Component(k, remove) = page {
-            let (title, help, size) = if k == Media {
-                (
-                    "Media Tools",
-                    "Quick Edit, recording, previews and subtitle search",
-                    "115 MB from Gyan",
-                )
-            } else {
-                (
-                    "Extra Themes",
-                    "Seven pixel palettes and matching playback icons",
-                    "5 KB from Kittix",
-                )
-            };
+            let (title, help, size) = (
+                "Media Tools",
+                "Quick Edit, recording, previews and subtitle search",
+                "115 MB from Gyan",
+            );
             p.caption = if remove {
                 format!("Remove {title}?")
             } else {
@@ -72,10 +64,8 @@ impl App {
             return;
         }
         p.caption = "Optional Features / Add-ons".into();
-        for (k, title, size) in [
-            (Media, "Media Tools", "115 MB"),
-            (Themes, "Extra Themes", "5 KB"),
-        ] {
+        {
+            let (k, title, size) = (Media, "Media Tools", "115 MB");
             let owned = k.managed();
             let external = !owned && k.external().is_some();
             let hint = if external {
@@ -101,7 +91,7 @@ impl App {
         p.foot = if self.addons.job.is_some() {
             format!("{}   {}%", self.addons.status, self.addons.percent())
         } else if self.addons.status.is_empty() {
-            "Choose a pack. External tools are managed separately.".into()
+            "All 11 themes and icon sets are built in.".into()
         } else {
             self.addons.status.clone()
         };
@@ -123,11 +113,7 @@ impl App {
         self.addons.status = format!(
             "{} {}",
             if remove { "Removing" } else { "Installing" },
-            if k == Media {
-                "Media Tools"
-            } else {
-                "Extra Themes"
-            }
+            "Media Tools"
         );
         self.addons.job = Some(std::thread::spawn(move || {
             if remove {
@@ -154,13 +140,6 @@ impl App {
             .join()
             .unwrap_or_else(|_| Err(anyhow::anyhow!("Operation interrupted")));
         let resume = self.addons.resume.take();
-        ui::reload_themes();
-        if self.settings.library.theme >= 4 && !ui::has_themes() {
-            self.settings.library.theme = 0;
-            if !self.smoke {
-                self.settings.save()
-            }
-        }
         self.addons.status = match result {
             Ok(()) => {
                 if let Some(act) =

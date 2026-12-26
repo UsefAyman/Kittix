@@ -16,15 +16,12 @@ pub(crate) const NAMES: [&str; 11] = [
 // shells, and Campfire stepped woodcut shapes.
 pub(super) fn sprite(id: usize, cmd: Act, on: bool) -> Option<std::borrow::Cow<'static, [u16]>> {
     if id >= 4 {
-        return PACK.with_borrow(|pack| {
-            let p = pack.as_ref()?;
-            let key = format!("{id}-{cmd:?}");
-            p.icons
-                .get(&format!("{key}-{on}"))
-                .or_else(|| p.icons.get(&format!("{key}-_")))
-                .cloned()
-                .map(std::borrow::Cow::Owned)
-        });
+        let key = format!("{id}-{cmd:?}");
+        return PACK
+            .icons
+            .get(&format!("{key}-{on}"))
+            .or_else(|| PACK.icons.get(&format!("{key}-_")))
+            .map(|mask| std::borrow::Cow::Borrowed(mask.as_slice()));
     }
     let mask: &'static [u16] = match (id, cmd, on) {
         (1, Play, false) => &[0x180, 0x1e0, 0x1f8, 0x1fe, 0x1ff, 0x1fe, 0xfc, 0x78, 0x30],
@@ -183,10 +180,6 @@ impl Canvas {
 
 #[test]
 fn new_themes_cover_all_transport_states() {
-    PACK.with_borrow_mut(|p| {
-        *p =
-            Some(serde_json::from_slice(include_bytes!("../../components/themes-v1.json")).unwrap())
-    });
     let mut shapes = std::collections::HashSet::new();
     for id in 1..NAMES.len() {
         for action in [Play, Stop, Next, Prev, Mute, List, Sub, Full, More] {
@@ -208,30 +201,12 @@ struct Pack {
     palettes: std::collections::HashMap<String, [u32; 9]>,
     icons: std::collections::HashMap<String, Vec<u16>>,
 }
-thread_local! {static PACK:std::cell::RefCell<Option<Pack>>=const{std::cell::RefCell::new(Option::None)};}
-pub(crate) fn reload_themes() {
-    use crate::components::Kind::Themes;
-    let pack = Themes
-        .path()
-        .and_then(|p| std::fs::read(p.join("themes.json")).ok())
-        .and_then(|b| {
-            use sha2::{Digest, Sha256};
-            if format!("{:x}", Sha256::digest(&b)) != Themes.spec().sha256 {
-                return Option::None;
-            }
-            serde_json::from_slice(&b).ok()
-        });
-    PACK.with_borrow_mut(|p| *p = pack);
-}
-pub(crate) fn has_themes() -> bool {
-    PACK.with_borrow(|p| p.is_some())
-}
+static PACK: std::sync::LazyLock<Pack> = std::sync::LazyLock::new(|| {
+    serde_json::from_slice(include_bytes!("../../components/themes-v1.json"))
+        .expect("built-in themes")
+});
 pub(super) fn palette(id: usize) -> [u32; 9] {
-    PACK.with_borrow(|p| {
-        p.as_ref()
-            .and_then(|p| p.palettes.get(&id.to_string()).copied())
-            .unwrap_or([
-                BG, PANEL, EDGE, GOLD, MINT, 0x191c2b, 0x34394f, 0x41465e, 0x12242b,
-            ])
-    })
+    PACK.palettes.get(&id.to_string()).copied().unwrap_or([
+        BG, PANEL, EDGE, GOLD, MINT, 0x191c2b, 0x34394f, 0x41465e, 0x12242b,
+    ])
 }

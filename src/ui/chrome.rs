@@ -136,7 +136,7 @@ impl Canvas {
         for (i, name) in menus::LABELS.iter().enumerate() {
             let width = name.len() as i32 * 7 + 20;
             let r = rect(x, y, width, MENU_H);
-            let hot = a.hover == Classic(i) || a.panel.page == Page::Classic(i);
+            let hot = a.hover == Classic(i) || a.panel.menu_root == Some(i);
             if hot {
                 self.fill(x, y, width, MENU_H - 1, 0x34394f);
                 self.fill(x, y + MENU_H - 2, width, 1, MINT)

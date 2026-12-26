@@ -41,7 +41,7 @@ pub fn root() -> Result<PathBuf> {
             .join(r"Programs\Kittix"),
     )
 }
-pub fn install(desktop: bool, assoc: bool, tools: bool, themes: bool) -> Result<()> {
+pub fn install(desktop: bool, assoc: bool, tools: bool) -> Result<()> {
     let dir = root()?;
     let exe = dir.join("Kittix.exe");
     let uninstall = dir.join("Uninstall.exe");
@@ -64,7 +64,7 @@ pub fn install(desktop: bool, assoc: bool, tools: bool, themes: bool) -> Result<
         RegKey::predef(HKEY_CURRENT_USER).open_subkey(KEY).is_err(),
         "Kittix is already registered in Installed apps."
     );
-    wizard::dependencies(tools, themes)?;
+    wizard::dependencies(tools)?;
     extract(&dir)?;
     let user = RegKey::predef(HKEY_CURRENT_USER);
     let entry = user.create_subkey(KEY)?.0;
@@ -170,8 +170,8 @@ pub fn uninstall() -> Result<()> {
         "Installation mismatch"
     );
     if !dialog("Close Kittix first. Remove Kittix and its shortcuts?\n\nYour settings and personal media will stay on this PC.",true){return Ok(())}
-    use crate::components::Kind::{Media, Playback, Themes};
-    let packs = [Media, Themes, Playback];
+    use crate::components::Kind::{Media, Playback};
+    let packs = [Media, Playback];
     if packs.iter().any(|k|k.managed()) && dialog("Remove components downloaded by Kittix too?\n\nPortable copies may still use them. External tools remain untouched.",true){
         for k in packs {if k.managed(){crate::components::remove_owned(k)?;}}
     }

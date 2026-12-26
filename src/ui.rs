@@ -5,7 +5,7 @@ mod skins;
 mod timeline;
 use super::*;
 pub(crate) use chrome::HEAD;
-pub(crate) use skins::{has_themes, reload_themes, NAMES};
+pub(crate) use skins::NAMES;
 pub(super) use timeline::editor_height;
 pub(crate) mod font;
 mod idle;

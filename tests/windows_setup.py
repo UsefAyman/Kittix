@@ -63,7 +63,7 @@ def capture(h,file):
     g.DeleteDC(m)
     u.ReleaseDC(h,d)
 def launch():
-    p=subprocess.Popen([str(Path("release/Kittix-0.7.2-Setup.exe").resolve())])
+    p=subprocess.Popen([str(Path("release/Kittix-0.7.3-Setup.exe").resolve())])
     h=window(p,"KittixWizard")
     time.sleep(.4)
     return p,h
@@ -87,16 +87,16 @@ push(h,3)
 push(h,2)
 assert p.wait(10)==0 and not app.exists() and not store.exists()
 print("Back and Cancel left the profile clean",flush=True)
-with zipfile.ZipFile("release/Kittix-0.7.2-portable.zip") as z:
+with zipfile.ZipFile("release/Kittix-0.7.3-portable.zip") as z:
     assert z.testzip() is None
     assert [f for f in z.namelist() if f.lower().endswith((".exe",".dll"))]==["Kittix.exe"]
     z.extractall("portable")
 for extras in (False,True):
     p,h=launch()
     push(h,1)
-    if extras:
-        for i in (4,5,6,7):push(h,i)
-        capture(h,"selected")
+    if not extras:
+        for i in (4,5,6):push(h,i)
+        capture(h,"deselected")
     push(h,1)
     assert name(button(h,1))=="Install"
     push(h,1)
@@ -111,7 +111,7 @@ for extras in (False,True):
     assert reg(key) and start.is_file() and desktop.is_file()==extras
     assert reg("Classes/Kittix.Video".replace("/","\\"))==extras and reg(r"Classes\Kittix.Audio")==extras
     assert (store/"media-9.0.2/bin/ffmpeg.exe").is_file()==extras
-    assert (store/"themes-1/themes.json").is_file()==extras
+    assert not (store/"themes-1").exists()
     assert (app/"Kittix.exe").read_bytes()==Path("portable/Kittix.exe").read_bytes()
     runplayer(app/"Kittix.exe")
     runplayer(Path("portable/Kittix.exe"))

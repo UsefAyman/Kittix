@@ -23,14 +23,7 @@ impl App {
             );
             for (name, hint) in [
                 ("Play local movies, episodes and music", "Ctrl+O"),
-                (
-                    "Pick a pixel-art theme",
-                    if ui::has_themes() {
-                        "11 styles"
-                    } else {
-                        "4 + 7 optional"
-                    },
-                ),
+                ("Pick a pixel-art theme", "11 styles"),
                 ("Cut scenes and add captions", "Quick Edit   F7"),
                 ("Save source-size PNGs and record clips", "Advanced   F6"),
                 ("Search the dialogue and jump to a line", "Ctrl+F"),

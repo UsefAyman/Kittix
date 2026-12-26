@@ -4,7 +4,7 @@
 <p align="center">
 <img alt="Rust" src="https://img.shields.io/badge/Rust-2021-ffbc67?style=flat-square">
 <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-91f1ce?style=flat-square">
-<a href="https://github.com/usefayman/Kittix/tree/v0.7.2"><img alt="Source v0.7.2" src="https://img.shields.io/badge/source-v0.7.2-ff9b87?style=flat-square"></a>
+<a href="https://github.com/usefayman/Kittix/tree/v0.7.3"><img alt="Source v0.7.3" src="https://img.shields.io/badge/source-v0.7.3-ff9b87?style=flat-square"></a>
 <a href="#license"><img alt="Project license pending" src="https://img.shields.io/badge/license-pending-a7adbb?style=flat-square"></a>
 </p>
 
@@ -16,7 +16,7 @@ Kittix plays local video and music on Windows. Drop in a season, jump to a line 
 
 ## Windows builds
 
-[**Download Setup**](https://github.com/usefayman/Kittix/releases/download/v0.7.2/Kittix-0.7.2-Setup.exe) · [Portable ZIP](https://github.com/usefayman/Kittix/releases/download/v0.7.2/Kittix-0.7.2-portable.zip) · [SHA-256 checksums](https://github.com/usefayman/Kittix/releases/download/v0.7.2/SHA256SUMS.txt)
+[**Download Setup**](https://github.com/usefayman/Kittix/releases/download/v0.7.3/Kittix-0.7.3-Setup.exe) · [Portable ZIP](https://github.com/usefayman/Kittix/releases/download/v0.7.3/Kittix-0.7.3-portable.zip) · [SHA-256 checksums](https://github.com/usefayman/Kittix/releases/download/v0.7.3/SHA256SUMS.txt)
 
 **Setup** · Choose **Next → Select components → Next → Install → Finish**, then open Kittix from Start. A desktop shortcut and file registration are optional. Windows controls your default apps.
 
@@ -24,20 +24,22 @@ Kittix plays local video and music on Windows. Drop in a season, jump to a line 
 
 ### Choose your components
 
-![Kittix Setup with both optional components unchecked](installer/components.png)
+![Kittix movie night welcome page](installer/welcome.png)
+
+![Setup with optional features selected](installer/components.png)
 
 | Component | Download | What it enables |
 | --- | ---: | --- |
-| Playback | 83 MB if missing | VLC 3 for local movies, music and subtitles. Four pixel themes are built in. |
+| Playback | 83 MB if missing | VLC 3 for local movies, music and subtitles. |
 | Media Tools | 115 MB optional | Quick Edit, exports, recording, snapshots, previews and dialogue tools. |
-| Extra Themes | 5 KB optional | Seven palettes with matching transport icons. |
+| Themes | Included | All 11 themes and matching icon sets work offline. |
 
-Both extras start unchecked. Open **Tools → Preferences → Optional Features / Add-ons** to add or remove them later. Pressing **F7** without Media Tools offers to install them and open the editor. Kittix reuses compatible external tools. [Installation guide](GUIDE.md#run) · [Component manifest](components/manifest.json)
+Setup preselects the desktop shortcut, file registration and Media Tools when available. Uncheck anything you want to skip. Manage Media Tools later under **Tools → Preferences → Optional Features / Add-ons**. Pressing **F7** without Media Tools offers to install them and open the editor. Kittix reuses compatible external tools. [Installation guide](GUIDE.md#run) · [Component manifest](components/manifest.json)
 
 <details>
 <summary>See the in-app add-on manager</summary>
 
-![Manage optional Media Tools and Extra Themes](addons.png)
+![Manage optional Media Tools](addons.png)
 
 </details>
 
@@ -79,11 +81,11 @@ Movie formats include MP4, MKV, MOV, AVI, WebM and MPEG-TS. Playback uses libVLC
 
 ## Make it yours
 
-**Media · Playback · Audio · Video · Tools · View · Help** put track selection, speed, aspect ratio, synchronization, themes, always-on-top and shortcuts in familiar places. In fullscreen the menus, controls and pointer hide after 2.2 seconds of inactivity.
+**Media · Playback · Audio · Video · Tools · View · Help** put track selection, speed, aspect ratio, synchronization, themes, always-on-top and shortcuts in familiar places. Click a menu once, then move across the headings. Pause over a row marked **›** to expand it. In fullscreen the menus, controls and pointer hide after 2.2 seconds of inactivity.
 
 ![Live setup with the theme picker, alignment, sounds and Windows integration](setup.png)
 
-Choose from four built-in styles or install Extra Themes to unlock all eleven. Try Matcha’s leaf shapes, VHS Sunset’s scanlines or Star Atlas’s constellations. Each has its own transport glyphs and seek handle.
+Choose from eleven built-in styles. Try Matcha’s leaf shapes, VHS Sunset’s scanlines or Star Atlas’s constellations. Each has its own transport glyphs and seek handle.
 
 <details>
 <summary>Compare four styles and see the full theme picker</summary>

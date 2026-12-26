@@ -993,6 +993,7 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, wp: usize, lp: isize) -> 
             WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MOUSEWHEEL | WM_KEYDOWN
         ) {
             a.last_mouse = Instant::now();
+            a.panel.pending = Option::None;
         }
         match msg {
             WM_SETCURSOR if a.idle_fullscreen() => {
@@ -1027,6 +1028,7 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, wp: usize, lp: isize) -> 
                 }
             }
             WM_TIMER => {
+                a.expand_pending();
                 a.player.collect();
                 a.update();
                 if a.view.mini && !a.active {
@@ -1208,7 +1210,11 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, wp: usize, lp: isize) -> 
                     a.load(paths)
                 }
             }
-            0x02a3 => a.hover = None, // WM_MOUSELEAVE
+            0x02a3 => {
+                a.hover = None;
+                a.panel.pending = Option::None;
+                a.panel.switched = false;
+            }
             WM_MOUSEMOVE => {
                 let mut tracking = TRACKMOUSEEVENT {
                     cbSize: size_of::<TRACKMOUSEEVENT>() as u32,
@@ -1221,7 +1227,12 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, wp: usize, lp: isize) -> 
                     a.last_mouse = Instant::now();
                 }
                 a.pointer_x = x;
-                a.hover = a.hit(x, y);
+                let target = a.hit(x, y);
+                if a.hover != target {
+                    a.hover = target;
+                    a.menu_motion(target);
+                    InvalidateRect(hwnd, null_mut(), 0);
+                }
                 a.editor.motion(x);
                 a.drag(x)
             }
@@ -1257,7 +1268,11 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, wp: usize, lp: isize) -> 
                     a.seek_source(a.preview);
                     a.preview = -1
                 } else if b == a.hit(x, y) {
-                    a.act(b);
+                    if a.panel.switched && matches!(b, Classic(_)) {
+                        a.panel.switched = false;
+                    } else {
+                        a.act(b);
+                    }
                     if a.settings.library.sfx && !a.smoke && !matches!(b, None | Inside | Vol) {
                         welcome::click()
                     }
@@ -1611,11 +1626,6 @@ fn main() {
         } else {
             settings::Settings::load()
         };
-        let mut settings = settings;
-        ui::reload_themes();
-        if settings.library.theme >= 4 && !ui::has_themes() {
-            settings.library.theme = 0;
-        }
         let mut a = App {
             addons: Default::default(),
             plus: Default::default(),

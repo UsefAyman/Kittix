@@ -8,7 +8,7 @@ fn native_controls() {
 fn inspect<T>(read: impl FnOnce(&App) -> T) -> T {
     APP.with(|s| read(s.borrow().as_ref().unwrap()))
 }
-unsafe fn click(win: HWND, act: Act) {
+unsafe fn point(win: HWND, act: Act) -> isize {
     SendMessageW(win, WM_PAINT, 0, 0);
     let pt = inspect(|a| {
         let (r, _) = a
@@ -21,6 +21,10 @@ unsafe fn click(win: HWND, act: Act) {
         (y << 16 | x) as isize
     });
     SendMessageW(win, WM_MOUSEMOVE, 0, pt);
+    pt
+}
+unsafe fn click(win: HWND, act: Act) {
+    let pt = point(win, act);
     SendMessageW(win, WM_LBUTTONDOWN, 1, pt);
     SendMessageW(win, WM_LBUTTONUP, 0, pt);
 }
@@ -73,6 +77,25 @@ pub(super) unsafe fn exercise(win: HWND) {
     assert!(inspect(|a| a.panel.page == Page::Classic(6)));
     SendMessageW(win, WM_KEYDOWN, 39, 0);
     assert!(inspect(|a| a.panel.page == Page::Classic(0)));
+    click(win, Dismiss);
+    point(win, Classic(0));
+    assert!(inspect(|a| !a.panel.open()));
+    click(win, Classic(0));
+    point(win, Classic(1));
+    assert!(inspect(|a| a.panel.page == Page::Classic(1)));
+    point(win, Row(4));
+    assert!(inspect(|a| a.panel.pending.is_some()));
+    point(win, Row(1));
+    assert!(inspect(|a| a.panel.pending.is_none()));
+    point(win, Row(4));
+    std::thread::sleep(std::time::Duration::from_millis(330));
+    SendMessageW(win, WM_TIMER, 1, 0);
+    assert!(inspect(|a| a.panel.page == Page::Speed));
+    point(win, Classic(0));
+    point(win, Row(5)); // Quit must never trigger from hover
+    assert!(inspect(
+        |a| a.panel.page == Page::Classic(0) && a.panel.pending.is_none()
+    ));
     click(win, Dismiss);
     for id in 0..7 {
         click(win, Classic(id));
@@ -495,8 +518,8 @@ unsafe fn test_formats(win: HWND, dir: PathBuf) {
 }
 
 unsafe fn test_addons(win: HWND) {
-    use components::Kind::{Media, Themes};
-    assert!(!Media.available() && !Themes.available());
+    use components::Kind::Media;
+    assert!(!Media.available());
     let wait = || {
         let start = Instant::now();
         while inspect(|a| a.addons.job.is_some()) {
@@ -519,21 +542,15 @@ unsafe fn test_addons(win: HWND) {
     act(Prefs);
     click(win, Row(0));
     assert!(inspect(|a| a.panel.page == Page::Addons));
-    click(win, Row(1));
+    act(Act::Themes);
+    assert_eq!(inspect(|a| a.panel.rows.len()), 11);
+    click(win, Row(4));
+    act(Prefs);
+    click(win, Row(0));
+    click(win, Row(0));
     click(win, Row(0));
     wait();
-    assert!(ui::has_themes(), "{}", inspect(|a| a.panel.foot.clone()));
-    act(Act::Themes);
-    click(win, Row(4));
+    assert!(!Media.available());
     assert_eq!(inspect(|a| a.settings.library.theme), 4);
-    for (row, component) in [(1, Themes), (0, Media)] {
-        act(Prefs);
-        click(win, Row(0));
-        click(win, Row(row));
-        click(win, Row(0));
-        wait();
-        assert!(!component.available());
-    }
-    assert_eq!(inspect(|a| a.settings.library.theme), 0);
     click(win, Dismiss);
 }
