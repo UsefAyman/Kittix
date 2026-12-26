@@ -24,10 +24,6 @@ Kittix plays local video and music on Windows. Drop in a season, jump to a line 
 
 ### Choose your components
 
-![Kittix movie night welcome page](installer/welcome.png)
-
-![Setup with optional features selected](installer/components.png)
-
 | Component | Download | What it enables |
 | --- | ---: | --- |
 | Playback | 83 MB if missing | VLC 3 for local movies, music and subtitles. |
