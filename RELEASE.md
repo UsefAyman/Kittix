@@ -1,6 +1,11 @@
 ﻿# Moonreel 0.7.0 for Windows x64
 
-Unsigned release candidate. Extract the entire portable ZIP or run Setup. Both include libVLC, FFmpeg and FFprobe. Setup creates a Start menu shortcut, offers desktop and file registration options, and registers an uninstaller in Installed apps. Confirm defaults in Windows Settings. Setup refuses to overwrite an existing copy.
+[Source tag](https://github.com/usefayman/Moonreel/tree/v0.7.0) · [Player guide](GUIDE.md)
+
+The Windows packages are unsigned and remain in draft. The source tag is public.
+
+## Installation
+Extract the entire portable ZIP or run Setup. Both include libVLC, FFmpeg and FFprobe. Setup creates a Start menu shortcut, offers desktop and file registration options, and registers an uninstaller in Installed apps. Confirm defaults in Windows Settings. Setup refuses to overwrite an existing copy.
 
 ## New in 0.7.0
 
@@ -39,6 +44,14 @@ Included from 0.2.0
 - Mini player, screenshot capture, subtitle styling and optional episode intermissions.
 - Recent tapes, episode grouping, per-file track choices, a sleep timer, media keys, letter-key customization and four palettes.
 
-The installer and binaries are unsigned. Use SHA256SUMS.txt to compare against the local build. This folder is for local testing. Before distributing externally, review the bundled components, include corresponding source materials as required, sign the installer and test on a clean Windows machine. The VLC and FFmpeg license and attribution files accompany the binaries. No public release has been created.
+## Distribution review
+
+The candidate includes VLC 3.0.24 libraries and plugins, plus Gyan’s FFmpeg 9.0.2 full build and FFprobe. It contains VLC COPYING, AUTHORS and THANKS files and the FFmpeg license and build README.
+
+Before publishing binaries, verify the [VLC source](https://download.videolan.org/pub/videolan/vlc/3.0.24/) and [FFmpeg revision](https://github.com/FFmpeg/FFmpeg/commit/946fcce07b6dcd0331c8cc609192aeff5e1924f8) against the actual builds. Account for plugins, statically linked libraries, patches, build scripts and dependency notices. Provide the corresponding source and notices alongside the downloads. The upstream links alone do not establish coverage.
+
+Check clean installation and removal on Windows and visually inspect GPU playback during resizing, maximizing and restoring. Verify each download against `SHA256SUMS.txt`.
+
+## Uninstall
 
 Close the player first. For Setup installations use Windows Settings > Apps > Installed apps > Moonreel > Uninstall. Portable copies can be removed by deleting their extracted directory. Choose a replacement default before removing a registered portable copy. Settings and history remain in %LOCALAPPDATA%\Moonreel.

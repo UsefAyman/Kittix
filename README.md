@@ -1,29 +1,33 @@
-﻿<!-- Banner slot: replace the heading with a 1440 x 360 pixel-art wordmark when available. -->
-<h1 align="center">Moonreel</h1>
+﻿<h1 align="center">Moonreel</h1>
 <p align="center"><strong>Find the line. Keep the scene. Get back to the movie.</strong></p>
 
 <p align="center">
 <img alt="Rust" src="https://img.shields.io/badge/Rust-2021-ffbc67?style=flat-square">
 <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-91f1ce?style=flat-square">
-<img alt="License pending" src="https://img.shields.io/badge/license-pending-a7adbb?style=flat-square">
-<a href="https://github.com/usefayman/Moonreel/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/usefayman/Moonreel?label=latest%20release&amp;style=flat-square"></a>
+<a href="https://github.com/usefayman/Moonreel/tree/v0.7.0"><img alt="Source v0.7.0" src="https://img.shields.io/badge/source-v0.7.0-ff9b87?style=flat-square"></a>
+<a href="#license"><img alt="Project license pending" src="https://img.shields.io/badge/license-pending-a7adbb?style=flat-square"></a>
 </p>
 
 Moonreel plays local video and music on Windows. Drop in a season, jump to a line of dialogue or turn the last 30 seconds into a clip. A tiny pixel cat keeps you company between movies.
 
 ![Moonreel in Midnight, with the classic menu bar and compact playback controls](preview.png)
 
-**[GitHub Releases](https://github.com/usefayman/Moonreel/releases) · [Player guide](GUIDE.md) · [Release notes](RELEASE.md)**
+**[Player guide](GUIDE.md) · [Keyboard shortcuts](#keyboard-essentials) · [Build on Windows](#build-on-windows) · [Release notes](RELEASE.md)**
 
-<!-- Demo slot: ![Search a line and cut a clip](docs/demo.gif) -->
+## Windows builds
 
-## Install
+**v0.7.0 is available as [source](https://github.com/usefayman/Moonreel/tree/v0.7.0).** Windows downloads are pending a review of the bundled third-party software. Published builds will appear under [Releases](https://github.com/usefayman/Moonreel/releases).
 
-1. From [Releases](https://github.com/usefayman/Moonreel/releases/latest), choose **Moonreel-0.7.0-Setup.exe** for a per-user installation or **Moonreel-0.7.0-portable.zip** to run from a folder. Local release candidates are unsigned.
+<details>
+<summary>Setup and portable instructions for the unsigned release candidate</summary>
+
+1. Compare the SHA-256 hash of your download with the matching line in `SHA256SUMS.txt`. Both editions are unsigned.
 2. Run Setup or extract the entire ZIP and open `Moonreel.exe`. Keep the included VLC folder, FFmpeg and FFprobe together. Setup stops if a previous installation exists.
 3. Choose a theme and left or centered playback controls. For file associations, opt in during Setup or open **Tools → Preferences → Set as default player**. Confirm the file types in Windows Default Apps.
 
 Revisit setup from **Help → Welcome**. Remove an installed copy through Windows Installed apps. History and preferences stay in `%LOCALAPPDATA%\Moonreel`.
+
+</details>
 
 ## From playback to a finished clip
 
@@ -42,6 +46,19 @@ Revisit setup from **Help → Welcome**. Remove an installed copy through Window
 
 Movie formats include MP4, MKV, MOV, AVI, WebM and MPEG-TS. Playback uses libVLC 3. Capture and export use FFmpeg and the first source streams. See the [editing guide](GUIDE.md#advanced-controls-and-quick-edit) for preview and export limits.
 
+<details>
+<summary>Explore MoonClips and Tape Collection</summary>
+
+**Ctrl+E** · Choose a replay length, crop and size limit.
+
+![MoonClips export options](moonclips.png)
+
+**F8** · Browse local tapes and pick up where you stopped.
+
+![Tape Collection with generated test patterns](collection.png)
+
+</details>
+
 ## Make it yours
 
 **Media · Playback · Audio · Video · Tools · View · Help** put track selection, speed, aspect ratio, synchronization, themes, always-on-top and shortcuts in familiar places. In fullscreen the menus, controls and pointer hide after 2.2 seconds of inactivity.
@@ -51,14 +68,13 @@ Movie formats include MP4, MKV, MOV, AVI, WebM and MPEG-TS. Playback uses libVLC
 Choose among eleven pixel styles. Try Matcha’s leaf shapes, VHS Sunset’s scanlines or Star Atlas’s constellations. Each has its own transport glyphs and seek handle.
 
 <details>
-<summary>See the theme picker</summary>
+<summary>Compare four styles and see the full theme picker</summary>
+
+![Four pixel cat designs with matching transport controls](more-themes.png)
 
 ![Eleven styles with palette and icon previews](themes.png)
 
-<!-- Theme comparison slot: ![Four control strips](docs/themes.png) -->
 </details>
-
-<!-- Playback screenshot slot: ![Movie with the advanced controls expanded](docs/playback.png) -->
 
 ## Keyboard essentials
 

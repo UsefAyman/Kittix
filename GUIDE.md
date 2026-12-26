@@ -127,7 +127,7 @@ The tape shelf remembers up to 50 paths. Press R, then Space to pin or unpin up 
 
 ![Tape shelf](shelf.png)
 
- In-progress movies show a timestamp after 15 seconds watched with over 30 seconds remaining. Delete forgets a shelf item. Settings > Clear history removes pins, the saved mixtape, added tapes, custom collections, saved scenes and vocabulary, stored paths, resume positions and per-file track choices. Disabling history prevents automatic history updates. Explicitly saved scenes, collection changes and notes remain local. Volume and settings are in %LOCALAPPDATA%\Moonreel\settings.json, including in portable mode. Removing it while the application is closed resets the player.
+In-progress movies show a timestamp after 15 seconds watched with over 30 seconds remaining. Delete forgets a shelf item. Settings > Clear history removes pins, the saved mixtape, added tapes, custom collections, saved scenes and vocabulary, stored paths, resume positions and per-file track choices. Disabling history prevents automatic history updates. Explicitly saved scenes, collection changes and notes remain local. Volume and settings are in %LOCALAPPDATA%\Moonreel\settings.json, including in portable mode. Removing it while the application is closed resets the player.
 
 ## Development and tests
 
@@ -139,4 +139,4 @@ Run --smoke in a scratch directory to capture the interface. Pass one local clip
 
 ## Limits
 
-Windows only. Local folder enumeration is synchronous. Unmapped glyphs use Unicode fallback. Old VLC handles can finish closing after the window disappears. Rapid switching can still wait if four decoders are shutting down. This is a local test build, with no public release or signing step.
+Windows only. Local folder enumeration is synchronous. Unmapped glyphs use Unicode fallback. Old VLC handles can finish closing after the window disappears. Rapid switching can still wait if four decoders are shutting down. The Windows release candidate is unsigned. See the [release notes](RELEASE.md) for distribution status.
