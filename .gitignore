@@ -1,0 +1,8 @@
+/.unslop-anything/
+/target/
+/*.exe
+/*.bgra
+/*.log
+/release/
+/installer/target/
+/browser.png

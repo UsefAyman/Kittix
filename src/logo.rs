@@ -1,0 +1,18 @@
+﻿pub const PIXELS: [&str; 16] = [
+    "................",
+    "..##........##..",
+    "..#g#......#g#..",
+    "..#gg######gg#..",
+    ".#wwwwwwwwwwwg#.",
+    ".#wg########gg#.",
+    ".#w#tttttttt#o#.",
+    ".#w#tmmttmmt#o#.",
+    ".#w#tmmttmmt#o#.",
+    ".#w#pttmmttp#o#.",
+    ".#g#tttttttt#o#.",
+    ".#go########go#.",
+    ".#gggggggggggo#.",
+    "..#oooooooooo#..",
+    "...###....###...",
+    "................",
+];
