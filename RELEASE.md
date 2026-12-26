@@ -2,20 +2,30 @@
 
 [Windows downloads](https://github.com/usefayman/Kittix/releases/tag/v0.7.4) Â· [Player guide](GUIDE.md)
 
-## New in 0.7.4
+## What's new in 0.7.4
 
-- Kittix checks for stable releases at startup. **Help → Check for updates** offers automatic downloads and a verified in-app restart for future releases.
-- **What's new** appears after upgrading. Reopen it anytime from **Help**.
+- **In-app updates.** Kittix checks for stable releases at startup. In **Help → Check for updates**, you can enable automatic downloads or download manually. Kittix verifies the package before you choose **Restart and update**.
+- **What's New.** See the changes once after upgrading. Open **Help → What's new** to read them again.
+- **Default player.** Choose **Set as default player for all 30 formats** on the final Setup page, in **Help → Welcome**, or in **Tools → Preferences**. Both editions register 16 video and 14 audio formats. Confirm your choices in Windows Default apps, one file type at a time if prompted.
 
-![In-app update settings](https://raw.githubusercontent.com/usefayman/Kittix/v0.7.4/updates.png)
+### Upgrading
 
-This is the first release with the updater. Versions through 0.7.3 require one manual upgrade.
+Versions through 0.7.3 need one manual upgrade. For Setup, close Kittix and uninstall the old version first. Keep downloaded components to reuse them. For portable copies, extract the ZIP to a permanent folder before registering the player.
 
-Choose **Set as default player for all 30 formats** on the final Windows Setup page or directly from **Help → Welcome**. You can also use **Tools → Preferences**. Both Setup and portable editions register 16 video and 14 audio formats. Windows opens Default apps so you can confirm the file types you want. Some versions of Windows ask for each type separately.
+Both builds are unsigned. Verify the download against SHA256SUMS.txt before running. Missing VLC playback files require an 83 MB download. Optional Media Tools require 115 MB.
 
-If you installed a previous version through Setup, close Kittix and uninstall that version first. Keep existing components to reuse them. Portable users should extract the ZIP to its permanent location before registering the player.
+[Update guide](https://github.com/usefayman/Kittix/blob/v0.7.4/GUIDE.md#updates) · [Default player guide](https://github.com/usefayman/Kittix/blob/v0.7.4/GUIDE.md#default-player)
 
-Both builds are unsigned. Check SHA256SUMS.txt before running. Missing VLC playback files require an 83 MB download. Optional Media Tools require 115 MB.
+<details>
+<summary>See the update settings, What's New and Welcome screens</summary>
+
+![Update settings](https://raw.githubusercontent.com/usefayman/Kittix/v0.7.4/updates.png)
+
+![What's New](https://raw.githubusercontent.com/usefayman/Kittix/v0.7.4/news.png)
+
+![Welcome](https://raw.githubusercontent.com/usefayman/Kittix/v0.7.4/welcome.png)
+
+</details>
 
 ## New in 0.7.3
 
