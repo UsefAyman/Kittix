@@ -24,6 +24,8 @@ Kittix plays local video and music on Windows. Drop in a season, jump to a line 
 
 ### Choose your components
 
+![Kittix Setup with both optional components unchecked](installer/components.png)
+
 | Component | Download | What it enables |
 | --- | ---: | --- |
 | Playback | 83 MB if missing | VLC 3 for local movies, music and subtitles. Four pixel themes are built in. |
@@ -32,7 +34,12 @@ Kittix plays local video and music on Windows. Drop in a season, jump to a line 
 
 Both extras start unchecked. Open **Tools → Preferences → Optional Features / Add-ons** to add or remove them later. Pressing **F7** without Media Tools offers to install them and open the editor. Kittix reuses compatible external tools. [Installation guide](GUIDE.md#run) · [Component manifest](components/manifest.json)
 
+<details>
+<summary>See the in-app add-on manager</summary>
+
 ![Manage optional Media Tools and Extra Themes](addons.png)
+
+</details>
 
 Both downloads are unsigned. Compare `Get-FileHash` output with the supplied SHA-256 checksums before running.
 
