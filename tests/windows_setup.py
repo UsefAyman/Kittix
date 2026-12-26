@@ -120,13 +120,19 @@ for extras in (False,True):
     keep=data/"preserve.txt"
     keep.write_text("Keep")
     proc=subprocess.Popen([str(app/"Uninstall.exe"),"--uninstall"])
-    dialog=window(proc,"#32770")
-    push(dialog,6)
-    dialog=window(proc,"#32770")
-    if button(dialog,6).value:
-        push(dialog,6)
-        dialog=window(proc,"#32770")
-    push(dialog,1)
+    for step in range(3):
+        dialog=window(proc,"#32770",75)
+        message=name(button(dialog,65535))
+        print("Uninstaller",step,message,flush=True)
+        final=bool(button(dialog,1).value)
+        if final and "removed" not in message.lower():
+            capture(dialog,"uninstall-message")
+        push(dialog,1 if final else 6)
+        until=time.monotonic()+60
+        while u.IsWindowVisible(dialog) and proc.poll() is None and time.monotonic()<until:
+            if name(button(dialog,65535))!=message:break
+            time.sleep(.15)
+        if final:break
     assert proc.wait(15)==0
     assert not reg(key) and not start.exists() and not desktop.exists() and not app.exists()
     assert not reg(r"Classes\Kittix.Audio") and not reg(r"Classes\Kittix.Video")
