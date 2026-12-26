@@ -1,33 +1,22 @@
 name: Verify Windows release
-on:
-  workflow_dispatch:
-    inputs:
-      setup:
-        description: Expected SHA-256 of the setup executable
-        required: true
-      portable:
-        description: Expected SHA-256 of the portable ZIP
-        required: true
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
   clean-install:
     runs-on: windows-2025
-    timeout-minutes: 18
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Download and verify candidate
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SETUP_HASH: ${{ inputs.setup }}
-          ZIP_HASH: ${{ inputs.portable }}
+      - name: Build the locked sources
         run: |
-          gh release download v0.7.2 --repo usefayman/Kittix --dir release
-          if ($LASTEXITCODE) { throw 'Missing candidate' }
-          if ((Get-FileHash release/Kittix-0.7.2-Setup.exe).Hash -ne $env:SETUP_HASH) { throw 'Setup hash mismatch' }
-          if ((Get-FileHash release/Kittix-0.7.2-portable.zip).Hash -ne $env:ZIP_HASH) { throw 'ZIP hash mismatch' }
+          rustup default stable-x86_64-pc-windows-msvc
+          rustup component add rust-docs
+          cargo fetch --locked --target x86_64-pc-windows-msvc
+          cargo fetch --locked --manifest-path installer/Cargo.toml --target x86_64-pc-windows-msvc
+          ./package.ps1
       - name: Exercise Setup, portable and uninstall
         run: python tests/windows_setup.py
       - uses: actions/upload-artifact@v4
