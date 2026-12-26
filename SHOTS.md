@@ -1,4 +1,4 @@
-﻿# Moonreel release capture list
+﻿# Kittix release capture list
 
 Use 100% display scaling, original or cleared media and a scratch library. Hide notifications and personal paths. Capture PNGs at native size.
 

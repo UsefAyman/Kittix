@@ -43,8 +43,8 @@ fn split_trim_reorder_and_undo() {
 #[test]
 #[ignore = "requires a clip and FFmpeg"]
 fn edited_exports() {
-    let p = PathBuf::from(std::env::var_os("MOONREEL_TEST_CLIP").unwrap());
-    let second = std::env::var_os("MOONREEL_TEST_SECOND")
+    let p = PathBuf::from(std::env::var_os("KITTIX_TEST_CLIP").unwrap());
+    let second = std::env::var_os("KITTIX_TEST_SECOND")
         .map(PathBuf::from)
         .unwrap_or(p.clone());
     let mut e = Editor::default();

@@ -44,7 +44,7 @@ impl Canvas {
             a,
             rect(if wide { 325 } else { 104 }, head + 7, 98, 28),
             Plus(Feature::Show(Tab::Clips)),
-            "MoonClips",
+            "Kittix Clips",
             &[],
             GOLD,
         );

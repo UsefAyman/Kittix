@@ -94,8 +94,8 @@ impl Canvas {
             self.icon(x, y + 1, shape, INK);
             self.icon(x, y, shape, color);
         }
-        self.cat(w / 2 - 34, 13);
-        self.label(rect(w / 2 - 29, 0, 78, HEAD), "Moonreel", 14, TEXT, true);
+        self.cat(w / 2 - 27, 13);
+        self.label(rect(w / 2 - 17, 0, 56, HEAD), "Kittix", 14, TEXT, true);
     }
     unsafe fn cat(&self, x: i32, y: i32) {
         let style = THEME.with(|t| t.get());
@@ -260,7 +260,7 @@ impl Canvas {
                     },
                 );
             }
-            self.bitmap(cx - 22, y + 62, "Moonreel", 2, TEXT);
+            self.bitmap(cx - 22, y + 62, "Kittix", 2, TEXT);
             self.bitmap(
                 cx - 22,
                 y + 87,

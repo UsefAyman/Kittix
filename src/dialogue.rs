@@ -256,7 +256,7 @@ fn timed_text() {
 #[test]
 #[ignore = "requires clip with embedded and external subtitles"]
 fn dialogue_tracks() {
-    let path = PathBuf::from(std::env::var_os("MOONREEL_TEST_CLIP").unwrap());
+    let path = PathBuf::from(std::env::var_os("KITTIX_TEST_CLIP").unwrap());
     let tracks = scan(&path, Option::None);
     assert!(tracks.len() >= 2);
     assert!(tracks.iter().all(|t| !t.lines.is_empty()));

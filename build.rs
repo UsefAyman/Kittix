@@ -68,21 +68,21 @@ fn main() {
     let folder = PathBuf::from(env::var_os("OUT_DIR").unwrap());
     println!(
         "cargo:rerun-if-changed={}/src/logo.rs",
-        if env!("CARGO_PKG_NAME") == "moonreel" {
+        if env!("CARGO_PKG_NAME") == "kittix" {
             "."
         } else {
             ".."
         }
     );
-    println!("cargo:rerun-if-env-changed=MOONREEL_MANIFEST");
-    if env!("CARGO_PKG_NAME") != "moonreel" {
+    println!("cargo:rerun-if-env-changed=KITTIX_MANIFEST");
+    if env!("CARGO_PKG_NAME") != "kittix" {
         println!("cargo:rerun-if-changed=../build.rs");
-        let files = env::var_os("MOONREEL_MANIFEST")
+        let files = env::var_os("KITTIX_MANIFEST")
             .map(|p| fs::read_to_string(p).unwrap())
             .unwrap_or_default();
         fs::write(folder.join("installed.txt"), files).unwrap();
     }
-    for (kind, file) in ["Moonreel.ico", "Video.ico", "Audio.ico"]
+    for (kind, file) in ["Kittix.ico", "Video.ico", "Audio.ico"]
         .iter()
         .enumerate()
     {
@@ -99,19 +99,19 @@ fn main() {
         head.extend(data);
         fs::write(&ico, head).unwrap();
     }
-    let rc = folder.join("moon.rc");
-    let res = folder.join("moon.res");
+    let rc = folder.join("kittix.rc");
+    let res = folder.join("kittix.res");
     let version = env!("CARGO_PKG_VERSION");
     let numbers = version.replace('.', ",");
-    let product = if env!("CARGO_PKG_NAME") == "moonreel" {
-        "Moonreel"
+    let product = if env!("CARGO_PKG_NAME") == "kittix" {
+        "Kittix"
     } else {
-        "Moonreel Setup"
+        "Kittix Setup"
     };
     fs::write(
         &rc,
         format!(
-            r#"1 ICON "{0}/Moonreel.ico"
+            r#"1 ICON "{0}/Kittix.ico"
 2 ICON "{0}/Video.ico"
 3 ICON "{0}/Audio.ico"
 1 VERSIONINFO
@@ -125,7 +125,7 @@ BEGIN
   BLOCK "040904B0"
   BEGIN
    VALUE "FileDescription", "{product}\0"
-   VALUE "ProductName", "Moonreel\0"
+   VALUE "ProductName", "Kittix\0"
    VALUE "ProductVersion", "{version}\0"
    VALUE "FileVersion", "{version}\0"
   END

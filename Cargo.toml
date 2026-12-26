@@ -1,8 +1,8 @@
 [package]
-name = "moonreel"
-version = "0.7.0"
+name = "kittix"
+version = "0.7.1"
 edition = "2021"
-repository = "https://github.com/usefayman/Moonreel"
+repository = "https://github.com/usefayman/Kittix"
 
 [dependencies]
 winreg="0.56"

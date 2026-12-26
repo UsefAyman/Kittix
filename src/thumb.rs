@@ -76,7 +76,7 @@ impl Thumbs {
         }
         let path = path.to_owned();
         self.running = std::thread::Builder::new()
-            .name("moonreel-thumbnail".into())
+            .name("kittix-thumbnail".into())
             .spawn(move || (at, decode(&path, at).unwrap_or_default()))
             .ok();
     }
@@ -90,7 +90,7 @@ impl Thumbs {
 #[test]
 #[ignore = "requires a sample clip and local FFmpeg"]
 fn preview_pixels() {
-    let clip = std::env::var_os("MOONREEL_TEST_CLIP").unwrap();
+    let clip = std::env::var_os("KITTIX_TEST_CLIP").unwrap();
     let a = decode(Path::new(&clip), 1).unwrap();
     let b = decode(Path::new(&clip), 6).unwrap();
     assert_ne!(a, b);

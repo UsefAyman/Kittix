@@ -52,7 +52,7 @@ fn replace_settings(file: &Path, data: &[u8]) -> std::io::Result<()> {
 fn file() -> Option<PathBuf> {
     Some(
         PathBuf::from(std::env::var_os("LOCALAPPDATA")?)
-            .join("Moonreel")
+            .join("Kittix")
             .join("settings.json"),
     )
 }
@@ -110,7 +110,7 @@ impl Settings {
 #[test]
 fn replace_keeps_previous_settings_when_staging_fails() {
     let dir = std::env::temp_dir().join(format!(
-        "moonreel-{}-{}",
+        "kittix-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

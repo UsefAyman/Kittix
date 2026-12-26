@@ -14,8 +14,8 @@ impl App {
             Tab::Extras => {
                 p.caption = "Quick tools".into();
                 for (name, hint, cmd) in [
-                    ("MoonSearch", "Ctrl+F", Show(Tab::Search)),
-                    ("MoonClips", "Ctrl+E", Show(Tab::Clips)),
+                    ("Kittix Search", "Ctrl+F", Show(Tab::Search)),
+                    ("Kittix Clips", "Ctrl+E", Show(Tab::Clips)),
                     ("Tape Collection", "F8", Show(Tab::Collection)),
                     ("Study subtitles", "F9", Show(Tab::Study)),
                     ("Bookmark scene", "Ctrl+B", Mark),
@@ -32,7 +32,7 @@ impl App {
                 p.foot = "Hold Space for 2x playback".into()
             }
             Tab::Search => {
-                p.caption = format!("MoonSearch   {}_", d.query);
+                p.caption = format!("Kittix Search   {}_", d.query);
                 p.foot = "Type to filter   Enter: jump   Ctrl+E: clip   Ctrl+C: copy".into();
                 let query = d.query.to_lowercase();
 
@@ -156,7 +156,7 @@ impl App {
                 }
             }
             Tab::Clips => {
-                p.caption = "MoonClips".into();
+                p.caption = "Kittix Clips".into();
                 p.push(
                     "Edit last segment",
                     format!("{}s", SPANS[self.plus.span]),

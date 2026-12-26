@@ -817,7 +817,7 @@ pub(super) unsafe fn paint(a: &mut App) {
         );
         let prefix = match a.tick {
             48 => "collection",
-            49 => "moonclips",
+            49 => "kittix-clips",
             50 => "quick-tools",
             18 => "welcome",
             19 => "setup",
@@ -868,14 +868,14 @@ pub(super) unsafe fn failure(win: HWND, msg: u32, wp: usize, lp: isize) -> isize
             c.icon(w - 20, 14, &[65, 34, 20, 8, 20, 34, 65], TEXT);
             c.label(
                 rect(18, 51, w - 36, 24),
-                "Moonreel needs 64-bit VLC 3 to play media.",
+                "Kittix needs 64-bit VLC 3 to play media.",
                 14,
                 TEXT,
                 false,
             );
             c.label(
                 rect(18, 77, w - 36, 24),
-                "Install VLC or set MOONREEL_VLC to its folder.",
+                "Install VLC or set KITTIX_VLC to its folder.",
                 14,
                 DIM,
                 false,

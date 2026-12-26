@@ -188,7 +188,7 @@ impl Editor {
         if self.worker.as_ref().is_some_and(|j| j.is_finished()) {
             let result = self.worker.take().unwrap().join();
             self.status = if matches!(result, Ok(Ok(()))) {
-                r"Saved in Videos\Moonreel".into()
+                r"Saved in Videos\Kittix".into()
             } else {
                 self.result = Option::None;
                 if self.progress.load(Ordering::Relaxed) == 255 {

@@ -1,11 +1,15 @@
-﻿# Moonreel 0.7.0 for Windows x64
+﻿# Kittix 0.7.1 for Windows x64
 
-[Source tag](https://github.com/usefayman/Moonreel/tree/v0.7.0) · [Player guide](GUIDE.md)
+[Source tag](https://github.com/usefayman/Kittix/tree/v0.7.1) · [Player guide](GUIDE.md)
 
 The Windows packages are unsigned and remain in draft. The source tag is public.
 
 ## Installation
 Extract the entire portable ZIP or run Setup. Both include libVLC, FFmpeg and FFprobe. Setup creates a Start menu shortcut, offers desktop and file registration options, and registers an uninstaller in Installed apps. Confirm defaults in Windows Settings. Setup refuses to overwrite an existing copy.
+
+## New in 0.7.1
+
+Kittix has a new name across the player, Setup, shortcuts, file associations and export folders. It uses its own settings directory. Previous installations and their preferences are left in place.
 
 ## New in 0.7.0
 
@@ -15,10 +19,10 @@ Extract the entire portable ZIP or run Setup. Both include libVLC, FFmpeg and FF
 - First-run setup with control alignment, optional button sounds and fullscreen preferences.
 
 ## New in 0.6.0
-- Ctrl+F opens MoonSearch and Ctrl+E opens MoonClips. Search, copy and clip matching dialogue or export a recent scene directly.
+- Ctrl+F opens Kittix Search and Ctrl+E opens Kittix Clips. Search, copy and clip matching dialogue or export a recent scene directly.
 - F8 opens Tape Collection with local covers, custom collections and season browsing. F9 adds dual text tracks, sentence controls and vocabulary notes.
 - F10 opens Quick tools for replay, saved scenes, night audio, resume and finish time. Hold Space for 2x speed and use Ctrl+Z to undo a seek.
-- MP4 size limits, optional captions, themed borders, center crops and animated WebP are available in MoonClips.
+- MP4 size limits, optional captions, themed borders, center crops and animated WebP are available in Kittix Clips.
 
 Included from 0.5.1
 - Honeycomb, Fern Hollow, Cherry Pop and Star Atlas add four original icon sets, new seek handles and matching CRT colors. Open Settings > Themes to preview them.
@@ -54,4 +58,4 @@ Check clean installation and removal on Windows and visually inspect GPU playbac
 
 ## Uninstall
 
-Close the player first. For Setup installations use Windows Settings > Apps > Installed apps > Moonreel > Uninstall. Portable copies can be removed by deleting their extracted directory. Choose a replacement default before removing a registered portable copy. Settings and history remain in %LOCALAPPDATA%\Moonreel.
+Close the player first. For Setup installations use Windows Settings > Apps > Installed apps > Kittix > Uninstall. Portable copies can be removed by deleting their extracted directory. Choose a replacement default before removing a registered portable copy. Settings and history remain in %LOCALAPPDATA%\Kittix.

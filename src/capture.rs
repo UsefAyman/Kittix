@@ -28,13 +28,13 @@ pub fn destination(ext: &str, smoke: bool) -> Result<PathBuf> {
     } else {
         PathBuf::from(std::env::var_os("USERPROFILE").context("Profile unavailable")?)
             .join(if ext == "png" { "Pictures" } else { "Videos" })
-            .join("Moonreel")
+            .join("Kittix")
     };
     fs::create_dir_all(&dir)?;
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)?
         .as_millis();
-    Ok(dir.join(format!("Moonreel-{stamp}.{ext}")))
+    Ok(dir.join(format!("Kittix-{stamp}.{ext}")))
 }
 fn frame(path: &Path, at: i64, direction: i32) -> Result<i64> {
     let interval = format!("{}%{}", seconds(at - 1200), seconds(at + 1100));
@@ -238,7 +238,7 @@ impl App {
         if self.capture.shot.as_ref().is_some_and(|j| j.is_finished()) {
             let ok = matches!(self.capture.shot.take().unwrap().join(), Ok(Ok(())));
             self.note(if ok {
-                r"PNG in Pictures\Moonreel"
+                r"PNG in Pictures\Kittix"
             } else {
                 "Snapshot failed"
             })
@@ -271,7 +271,7 @@ impl App {
                     self.capture.recording = Option::None;
                     self.capture.stopping = false;
                     self.note(if matches!(status,Ok(Some(s)) if s.success()) {
-                        r"MP4 in Videos\Moonreel"
+                        r"MP4 in Videos\Kittix"
                     } else {
                         "Recording failed"
                     })
@@ -283,7 +283,7 @@ impl App {
 #[test]
 #[ignore = "requires FFmpeg and a clip"]
 fn native_capture() {
-    let p = PathBuf::from(std::env::var_os("MOONREEL_TEST_CLIP").unwrap());
+    let p = PathBuf::from(std::env::var_os("KITTIX_TEST_CLIP").unwrap());
     let a = frame(&p, 2000, 0).unwrap();
     let b = frame(&p, a, 1).unwrap();
     assert!(b > a);

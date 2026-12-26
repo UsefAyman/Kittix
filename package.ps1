@@ -23,27 +23,27 @@ Copy-Item -LiteralPath (Join-Path (Split-Path $Ffmpeg) 'ffprobe.exe') -Destinati
 $folder=Split-Path (Split-Path $Ffmpeg)
 Copy-Item "$folder\LICENSE" "$stage\FFmpeg-LICENSE.txt"
 Copy-Item "$folder\README.txt" "$stage\FFmpeg-README.txt"
-Copy-Item target\release\moonreel.exe "$stage\Moonreel.exe"
+Copy-Item target\release\kittix.exe "$stage\Kittix.exe"
 $ico=(Get-ChildItem target\release\build -Filter Video.ico -Recurse | Sort-Object LastWriteTime -Descending | Select-Object -First 1).DirectoryName
-foreach($name in 'Moonreel.ico','Audio.ico','Video.ico'){ Copy-Item -LiteralPath (Join-Path $ico $name) -Destination $stage }
-Copy-Item README.md,GUIDE.md,welcome.png,setup.png,SHOTS.md,preview.png,shelf.png,editor.png,themes.png,more-themes.png,collection.png,moonclips.png,RELEASE.md -Destination $stage
+foreach($name in 'Kittix.ico','Audio.ico','Video.ico'){ Copy-Item -LiteralPath (Join-Path $ico $name) -Destination $stage }
+Copy-Item README.md,GUIDE.md,menu.png,settings.png,welcome.png,setup.png,SHOTS.md,preview.png,shelf.png,editor.png,themes.png,more-themes.png,collection.png,kittix-clips.png,RELEASE.md -Destination $stage
 $manifest="$stage.txt"
 $items=Get-ChildItem -LiteralPath $stage -File -Recurse|ForEach-Object {$_.FullName.Substring($stage.Length+1)}
 [IO.File]::WriteAllLines($manifest,[string[]]$items)
-$env:MOONREEL_MANIFEST=$manifest
+$env:KITTIX_MANIFEST=$manifest
 try{
     cargo build --manifest-path installer/Cargo.toml --release --locked --offline
     if($LASTEXITCODE){throw 'Setup build failed'}
-}finally{Remove-Item Env:MOONREEL_MANIFEST}
+}finally{Remove-Item Env:KITTIX_MANIFEST}
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-$archive=Join-Path $release "Moonreel-$version-portable.zip"
-$setup=Join-Path $release "Moonreel-$version-Setup.exe"
+$archive=Join-Path $release "Kittix-$version-portable.zip"
+$setup=Join-Path $release "Kittix-$version-Setup.exe"
 $zip="$stage.zip"
 [IO.Compression.ZipFile]::CreateFromDirectory($stage,$zip,[IO.Compression.CompressionLevel]::Fastest,$false)
 $destination=[IO.File]::Create("$stage.exe")
 try{
-    foreach($component in @("$PSScriptRoot\installer\target\release\moonreel-setup.exe",$zip)){
+    foreach($component in @("$PSScriptRoot\installer\target\release\kittix-setup.exe",$zip)){
         $stream=[IO.File]::OpenRead($component)
         try{$stream.CopyTo($destination)}finally{$stream.Dispose()}
     }
@@ -51,7 +51,7 @@ try{
 $verify="$stage-check"
 $process=Start-Process -FilePath "$stage.exe" -ArgumentList "--extract-only `"$verify`"" -WindowStyle Hidden -PassThru -Wait
 if($process.ExitCode){throw 'Setup extraction failed'}
-if((Get-FileHash -LiteralPath installer\target\release\moonreel-setup.exe).Hash -ne (Get-FileHash -LiteralPath "$verify\Uninstall.exe").Hash){throw 'Uninstaller mismatch'}
+if((Get-FileHash -LiteralPath installer\target\release\kittix-setup.exe).Hash -ne (Get-FileHash -LiteralPath "$verify\Uninstall.exe").Hash){throw 'Uninstaller mismatch'}
 foreach($file in $items){
     if((Get-FileHash -LiteralPath "$stage\$file").Hash -ne (Get-FileHash -LiteralPath "$verify\$file").Hash){throw "Mismatch in $file"}
 }

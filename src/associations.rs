@@ -2,7 +2,7 @@
 use crate::formats::{AUDIO, VIDEO};
 use std::{io, path::Path};
 use winreg::{enums::*, RegKey};
-pub const CAP: &str = r"Software\Moonreel\Capabilities";
+pub const CAP: &str = r"Software\Kittix\Capabilities";
 pub const REGISTERED: &str = r"Software\RegisteredApplications";
 pub const GROUPS: [(&str, &[&str], i32); 2] = [("Video", VIDEO, 2), ("Audio", AUDIO, 3)];
 pub fn command(exe: &Path) -> String {
@@ -11,18 +11,18 @@ pub fn command(exe: &Path) -> String {
 pub fn register(exe: &Path) -> io::Result<()> {
     let user = RegKey::predef(HKEY_CURRENT_USER);
     let cap = user.create_subkey(CAP)?.0;
-    cap.set_value("ApplicationName", &"Moonreel")?;
+    cap.set_value("ApplicationName", &"Kittix")?;
     cap.set_value(
         "ApplicationDescription",
-        &"Play local movies, episodes and audio in Moonreel.",
+        &"Play local movies, episodes and audio in Kittix.",
     )?;
     cap.set_value("ApplicationIcon", &format!("\"{}\",0", exe.display()))?;
     let types = cap.create_subkey("FileAssociations")?.0;
     let classes = user.create_subkey(r"Software\Classes")?.0;
     for (kind, extensions, icon) in GROUPS {
-        let id = format!("Moonreel.{kind}");
+        let id = format!("Kittix.{kind}");
         let class = classes.create_subkey(&id)?.0;
-        class.set_value("", &format!("Moonreel {kind}"))?;
+        class.set_value("", &format!("Kittix {kind}"))?;
         class
             .create_subkey("DefaultIcon")?
             .0
@@ -42,7 +42,7 @@ pub fn register(exe: &Path) -> io::Result<()> {
     }
     user.create_subkey(REGISTERED)?
         .0
-        .set_value("Moonreel", &CAP)?;
+        .set_value("Kittix", &CAP)?;
     unsafe { SHChangeNotify(0x08000000, 0, 0, 0) }
     Ok(())
 }
@@ -54,7 +54,7 @@ pub fn choose(exe: &Path) -> io::Result<()> {
     register(exe)?;
     let windows = std::env::var_os("WINDIR").ok_or(io::ErrorKind::NotFound)?;
     std::process::Command::new(Path::new(&windows).join("explorer.exe"))
-        .arg("ms-settings:defaultapps?registeredAppUser=Moonreel")
+        .arg("ms-settings:defaultapps?registeredAppUser=Kittix")
         .spawn()?;
     Ok(())
 }

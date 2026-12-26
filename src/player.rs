@@ -64,7 +64,7 @@ pub struct Player {
 impl Player {
     pub fn new(hwnd: P) -> Result<Self> {
         unsafe {
-            let dir = std::env::var_os("MOONREEL_VLC")
+            let dir = std::env::var_os("KITTIX_VLC")
                 .map(std::path::PathBuf::from)
                 .unwrap_or_else(|| {
                     let dir = std::env::current_exe()
@@ -118,7 +118,7 @@ impl Player {
             (self.a.media_player_set_pause)(self.p, 1);
             let old = self.p as usize;
             let worker = std::thread::Builder::new()
-                .name("moonreel-vlc-release".into())
+                .name("kittix-vlc-release".into())
                 .spawn(move || {
                     let p = old as P;
                     stop(p);

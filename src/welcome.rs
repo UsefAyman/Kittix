@@ -14,7 +14,7 @@ impl App {
     pub fn welcome(&mut self, setup: bool) {
         let p = &mut self.panel;
         if !setup {
-            p.caption = "Welcome to Moonreel     1 / 2".into();
+            p.caption = "Welcome to Kittix     1 / 2".into();
             p.push(
                 "Make it yours",
                 "Next >",

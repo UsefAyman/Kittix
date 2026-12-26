@@ -142,10 +142,10 @@ pub(super) unsafe fn exercise(win: HWND) {
         assert!(a.settings.library.mix.is_empty());
     });
     click(win, Dismiss);
-    if let Some(clip) = std::env::var_os("MOONREEL_TEST_CLIP") {
+    if let Some(clip) = std::env::var_os("KITTIX_TEST_CLIP") {
         playback(win, clip.into());
     }
-    if let Some(dir) = std::env::var_os("MOONREEL_TEST_FORMATS") {
+    if let Some(dir) = std::env::var_os("KITTIX_TEST_FORMATS") {
         test_formats(win, PathBuf::from(dir));
     }
     click(win, Close);

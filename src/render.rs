@@ -86,7 +86,7 @@ pub fn export_with(
         "1-48 clips required"
     );
     let temp = std::env::temp_dir().join(format!(
-        "moonreel-{}-{}",
+        "kittix-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)?

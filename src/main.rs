@@ -1514,7 +1514,7 @@ unsafe fn frame(win: HWND) {
 unsafe fn video_surface(win: HWND) -> HWND {
     CreateWindowExW(
         0,
-        w!("MoonreelVideo"),
+        w!("KittixVideo"),
         null_mut(),
         WS_CHILD | WS_DISABLED | WS_CLIPCHILDREN | WS_CLIPSIBLINGS,
         0,
@@ -1533,11 +1533,11 @@ fn main() {
         let instance = GetModuleHandleW(null_mut());
         let mut wc: WNDCLASSW = zeroed();
         wc.hInstance = instance;
-        wc.lpszClassName = w!("MoonreelVideo");
+        wc.lpszClassName = w!("KittixVideo");
         wc.hbrBackground = GetStockObject(BLACK_BRUSH);
         wc.lpfnWndProc = Some(DefWindowProcW);
         RegisterClassW(&wc);
-        wc.lpszClassName = w!("MoonreelWindow");
+        wc.lpszClassName = w!("KittixWindow");
         wc.lpfnWndProc = Some(window);
         wc.hCursor = LoadCursorW(null_mut(), IDC_ARROW);
         let resource_id = 1usize;
@@ -1547,7 +1547,7 @@ fn main() {
         let win = CreateWindowExW(
             0,
             wc.lpszClassName,
-            w!("Moonreel"),
+            w!("Kittix"),
             WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN,
             CW_USEDEFAULT,
             CW_USEDEFAULT,

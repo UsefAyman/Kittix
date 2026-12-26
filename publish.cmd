@@ -3,11 +3,11 @@ setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0" || exit /b 1
 set "GH_HOST=github.com"
 set "GH_PROMPT_DISABLED=1"
-set "REPO=usefayman/Moonreel"
+set "REPO=usefayman/Kittix"
 set "URL=https://github.com/%REPO%.git"
-set "TAG=v0.7.0"
-set "SETUP=release\Moonreel-0.7.0-Setup.exe"
-set "ZIP=release\Moonreel-0.7.0-portable.zip"
+set "TAG=v0.7.1"
+set "SETUP=release\Kittix-0.7.1-Setup.exe"
+set "ZIP=release\Kittix-0.7.1-portable.zip"
 set "SUMS=release\SHA256SUMS.txt"
 if /i not "%~1"=="--publish" if /i not "%~1"=="--check" (
  echo Use publish.cmd --check or publish.cmd --publish
@@ -26,6 +26,6 @@ gh repo view %REPO% --json nameWithOwner || gh repo create %REPO% --public --des
 gh repo view %REPO% --json visibility --jq .visibility | findstr /x PUBLIC >nul || exit /b 1
 git -c credential.helper= -c "credential.helper=!gh auth git-credential" push -u origin main || exit /b 1
 git -c credential.helper= -c "credential.helper=!gh auth git-credential" push origin refs/tags/%TAG% || exit /b 1
-gh release create %TAG% "%SETUP%" "%ZIP%" "%SUMS%" --repo %REPO% --verify-tag --title "Moonreel 0.7.0 for Windows x64" --notes "First Windows release. Choose Setup for per-user installation or extract the entire portable ZIP. Both include VLC 3, FFmpeg and FFprobe. These binaries are unsigned. Check SHA256SUMS.txt before running." || exit /b 1
+gh release create %TAG% --draft "%SETUP%" "%ZIP%" "%SUMS%" --repo %REPO% --verify-tag --title "Kittix 0.7.1 for Windows x64" --notes "Kittix for Windows. Choose Setup for per-user installation or extract the entire portable ZIP. Both include VLC 3, FFmpeg and FFprobe. These binaries are unsigned. Check SHA256SUMS.txt before running." || exit /b 1
 gh release view %TAG% --repo %REPO% --json url,assets --jq "{url:.url,files:[.assets[].name]}" || exit /b 1
 endlocal

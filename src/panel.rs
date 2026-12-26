@@ -287,7 +287,7 @@ impl App {
                     ("Play / pause", "Space"),
                     ("Hold for 2x", "Space"),
                     ("Collection / study / quick tools", "F8 / F9 / F10"),
-                    ("MoonSearch / MoonClips", "Ctrl+F / Ctrl+E"),
+                    ("Kittix Search / Kittix Clips", "Ctrl+F / Ctrl+E"),
                     ("Instant replay clip", "Ctrl+Shift+S"),
                     ("Dialogue replay / copy", "Ctrl+D / Ctrl+C"),
                     ("Bookmark / saved scenes", "Ctrl+B / Ctrl+M"),
@@ -1005,7 +1005,7 @@ impl App {
                         .queue
                         .get(self.index)
                         .map(|p| title(p))
-                        .unwrap_or_else(|| "Moonreel".into());
+                        .unwrap_or_else(|| "Kittix".into());
                     SetWindowTextW(self.win, wide(&title).as_ptr());
                     self.page(page);
                     self.panel.focus(i)

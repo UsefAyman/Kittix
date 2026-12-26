@@ -3,7 +3,7 @@ use std::os::windows::fs::MetadataExt;
 use windows::Win32::UI::Shell::{
     FOLDERID_Desktop, FOLDERID_Programs, SHGetKnownFolderPath, KF_FLAG_DEFAULT,
 };
-const KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Moonreel";
+const KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Kittix";
 const FILES: &str = include_str!(concat!(env!("OUT_DIR"), "/installed.txt"));
 #[link(name = "user32")]
 extern "system" {
@@ -14,7 +14,7 @@ pub fn dialog(s: &str, ask: bool) -> bool {
         MessageBoxW(
             0,
             HSTRING::from(s).as_ptr(),
-            HSTRING::from("Moonreel Setup").as_ptr(),
+            HSTRING::from("Kittix Setup").as_ptr(),
             if ask { 0x124 } else { 0x40 },
         ) == 6
     }
@@ -32,18 +32,18 @@ fn shortcut(desktop: bool) -> Result<PathBuf> {
         )?;
         let dir = path.to_string();
         CoTaskMemFree(Some(path.0.cast()));
-        Ok(PathBuf::from(dir?).join("Moonreel.lnk"))
+        Ok(PathBuf::from(dir?).join("Kittix.lnk"))
     }
 }
 fn root() -> Result<PathBuf> {
     Ok(
         PathBuf::from(env::var_os("LOCALAPPDATA").context("LOCALAPPDATA unavailable")?)
-            .join(r"Programs\Moonreel"),
+            .join(r"Programs\Kittix"),
     )
 }
 pub fn install() -> Result<()> {
     let dir = root()?;
-    let exe = dir.join("Moonreel.exe");
+    let exe = dir.join("Kittix.exe");
     let uninstall = dir.join("Uninstall.exe");
     let start = shortcut(false)?;
     ensure!(
@@ -52,9 +52,9 @@ pub fn install() -> Result<()> {
     );
     ensure!(
         !dir.exists() && !start.exists(),
-        "Moonreel already exists. Uninstall the previous version or choose the portable ZIP."
+        "Kittix already exists. Uninstall the previous version or choose the portable ZIP."
     );
-    if !dialog(&format!("Install Moonreel {} for this account?\n\n{}\n\nIncludes playback libraries, editing tools and a Start menu shortcut.",env!("CARGO_PKG_VERSION"),dir.display()),true){return Ok(())}
+    if !dialog(&format!("Install Kittix {} for this account?\n\n{}\n\nIncludes playback libraries, editing tools and a Start menu shortcut.",env!("CARGO_PKG_VERSION"),dir.display()),true){return Ok(())}
     let desktop = dialog("Create a desktop shortcut?", true);
     if desktop {
         ensure!(
@@ -62,7 +62,7 @@ pub fn install() -> Result<()> {
             "A desktop shortcut already exists."
         )
     }
-    let assoc=dialog("Register Moonreel for video and audio files?\n\nWindows Default Apps will open after setup so you can choose the file types.",true);
+    let assoc=dialog("Register Kittix for video and audio files?\n\nWindows Default Apps will open after setup so you can choose the file types.",true);
     extract(&dir)?;
     let user = RegKey::predef(HKEY_CURRENT_USER);
     let entry = user.create_subkey(KEY)?.0;
@@ -70,7 +70,7 @@ pub fn install() -> Result<()> {
         "UninstallString",
         &format!("\"{}\" --uninstall", uninstall.display()),
     )?;
-    entry.set_value("DisplayName", &"Moonreel")?;
+    entry.set_value("DisplayName", &"Kittix")?;
     entry.set_value("DisplayVersion", &env!("CARGO_PKG_VERSION"))?;
     entry.set_value("DisplayIcon", &exe.to_string_lossy().as_ref())?;
     entry.set_value("InstallLocation", &dir.to_string_lossy().as_ref())?;
@@ -94,7 +94,7 @@ pub fn install() -> Result<()> {
     if assoc {
         associations::choose(&exe)?;
     }
-    dialog("Moonreel is ready. Open it from Start.", false);
+    dialog("Kittix is ready. Open it from Start.", false);
     Ok(())
 }
 fn unregister(user: &RegKey, exe: &Path) -> Result<()> {
@@ -103,7 +103,7 @@ fn unregister(user: &RegKey, exe: &Path) -> Result<()> {
     };
     for (kind, _, _) in associations::GROUPS {
         let cmd = classes
-            .open_subkey(format!(r"Moonreel.{kind}\shell\open\command"))
+            .open_subkey(format!(r"Kittix.{kind}\shell\open\command"))
             .and_then(|k| k.get_value::<String, _>(""));
         if cmd.is_ok_and(|v| v != associations::command(exe)) {
             return Ok(());
@@ -116,7 +116,7 @@ fn unregister(user: &RegKey, exe: &Path) -> Result<()> {
         return Ok(());
     }
     for (kind, exts, _) in associations::GROUPS {
-        let id = format!("Moonreel.{kind}");
+        let id = format!("Kittix.{kind}");
         for ext in exts {
             if let Ok(k) =
                 classes.open_subkey_with_flags(format!(r".{ext}\OpenWithProgids"), KEY_WRITE)
@@ -128,10 +128,10 @@ fn unregister(user: &RegKey, exe: &Path) -> Result<()> {
     }
     if let Ok(reg) = user.open_subkey_with_flags(associations::REGISTERED, KEY_READ | KEY_WRITE) {
         if reg
-            .get_value::<String, _>("Moonreel")
+            .get_value::<String, _>("Kittix")
             .is_ok_and(|v| v == associations::CAP)
         {
-            reg.delete_value("Moonreel")?;
+            reg.delete_value("Kittix")?;
         }
     }
     user.delete_subkey_all(associations::CAP)?;
@@ -154,7 +154,7 @@ fn safe(root: &Path, rel: &str) -> Result<PathBuf> {
 pub fn uninstall() -> Result<()> {
     let root = root()?;
     let own = root.join("Uninstall.exe");
-    let exe = root.join("Moonreel.exe");
+    let exe = root.join("Kittix.exe");
     ensure!(
         env::current_exe()? == own
             && !FILES.is_empty()
@@ -167,7 +167,7 @@ pub fn uninstall() -> Result<()> {
         entry.get_value::<String, _>("InstallLocation")? == root.to_string_lossy(),
         "Installation mismatch"
     );
-    if !dialog("Close Moonreel first. Remove Moonreel and its shortcuts?\n\nYour settings and personal media will stay on this PC.",true){return Ok(())}
+    if !dialog("Close Kittix first. Remove Kittix and its shortcuts?\n\nYour settings and personal media will stay on this PC.",true){return Ok(())}
     env::set_current_dir(root.parent().unwrap())?;
     let mut dirs = std::collections::BTreeSet::new();
     let paths = FILES
@@ -177,7 +177,7 @@ pub fn uninstall() -> Result<()> {
     for path in paths {
         if path.try_exists()? {
             fs::remove_file(&path).with_context(|| {
-                format!("Close Moonreel and retry. Cannot remove {}", path.display())
+                format!("Close Kittix and retry. Cannot remove {}", path.display())
             })?;
         }
         for d in path.ancestors().skip(1).take_while(|d| *d != root) {
@@ -198,7 +198,7 @@ pub fn uninstall() -> Result<()> {
     unregister(&user, &exe)?;
     // A running PE cannot be deleted. Move only this uninstaller into the user's temp directory.
     let temp = env::temp_dir().join(format!(
-        "Moonreel-uninstall-{}-{}.tmp",
+        "Kittix-uninstall-{}-{}.tmp",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)?
@@ -208,7 +208,7 @@ pub fn uninstall() -> Result<()> {
     fs::rename(&own, temp)?;
     user.delete_subkey_all(KEY)?;
     let _ = fs::remove_dir(root);
-    dialog("Moonreel has been removed.", false);
+    dialog("Kittix has been removed.", false);
     Ok(())
 }
 #[test]

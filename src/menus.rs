@@ -46,8 +46,8 @@ impl App {
             ],
             4 => &[
                 ("Quick Edit", "F7", Quick),
-                ("MoonSearch", "Ctrl+F", show(Tab::Search)),
-                ("MoonClips", "Ctrl+E", show(Tab::Clips)),
+                ("Kittix Search", "Ctrl+F", show(Tab::Search)),
+                ("Kittix Clips", "Ctrl+E", show(Tab::Clips)),
                 ("Quick tools", "F10", show(Tab::Extras)),
                 ("Playback tools", "T", Tools),
                 ("Preferences", ",", Prefs),
@@ -83,7 +83,7 @@ impl App {
             4 => p.push("Media information", ">", PageLink(Page::Info), false),
             6 => {
                 p.push("Welcome", "", PageLink(Page::Welcome(false)), false);
-                p.push("About Moonreel", "", PageLink(Page::About), false)
+                p.push("About Kittix", "", PageLink(Page::About), false)
             }
             _ => (),
         }
@@ -92,9 +92,9 @@ impl App {
         let p = &mut self.panel;
         match page {
             Page::About => {
-                p.caption = "About Moonreel".into();
+                p.caption = "About Kittix".into();
                 p.push(
-                    "Moonreel for Windows",
+                    "Kittix for Windows",
                     env!("CARGO_PKG_VERSION"),
                     Empty,
                     false,

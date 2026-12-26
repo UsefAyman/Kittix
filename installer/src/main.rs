@@ -25,7 +25,7 @@ fn extract(to: &Path) -> Result<()> {
     let mut zip = zip::ZipArchive::new(fs::File::open(env::current_exe()?)?)?;
     let parent = to.parent().context("No target parent")?;
     fs::create_dir_all(parent)?;
-    let stage = parent.join(format!(".moonreel-stage-{}", std::process::id()));
+    let stage = parent.join(format!(".kittix-stage-{}", std::process::id()));
     fs::create_dir(&stage)?;
     let result = unpack(&stage, &mut zip).and_then(|_| {
         ensure!(!to.exists(), "Destination already exists");
@@ -66,7 +66,7 @@ fn unpack(to: &Path, zip: &mut zip::ZipArchive<fs::File>) -> Result<()> {
     );
     drop(out);
     for file in [
-        "Moonreel.exe",
+        "Kittix.exe",
         "Uninstall.exe",
         "Video.ico",
         "Audio.ico",
