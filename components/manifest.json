@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "components": [
+    {
+      "id": "playback",
+      "version": "3.0.24",
+      "required": true,
+      "url": "https://download.videolan.org/pub/videolan/vlc/3.0.24/win64/vlc-3.0.24-win64.zip",
+      "bytes": 82765861,
+      "sha256": "fcf30850371ad10c9373cc4f0f4501e7dee49e3e9ae9f20c72fb2661a1ca6323",
+      "prefix": "vlc-3.0.24/",
+      "files": [
+        "libvlc.dll",
+        "libvlccore.dll",
+        "plugins"
+      ]
+    },
+    {
+      "id": "media",
+      "version": "9.0.2",
+      "required": false,
+      "url": "https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-essentials_build.zip",
+      "bytes": 114768076,
+      "sha256": "60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba",
+      "prefix": "ffmpeg-9.0.2-essentials_build/",
+      "files": [
+        "bin/ffmpeg.exe",
+        "bin/ffprobe.exe"
+      ]
+    },
+    {
+      "id": "themes",
+      "version": "1",
+      "required": false,
+      "url": "https://raw.githubusercontent.com/usefayman/Kittix/v0.7.2/components/themes-v1.json",
+      "bytes": 4831,
+      "sha256": "f1c59a3572b29b227cc45076490429bc37a8c4c442c9f33f0bcf2507421da7e3",
+      "prefix": "",
+      "files": [
+        "themes.json"
+      ]
+    }
+  ]
+}
