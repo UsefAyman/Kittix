@@ -124,16 +124,18 @@ for extras in (False,True):
         dialog=window(proc,"#32770",75)
         message=name(button(dialog,65535))
         print("Uninstaller",step,message,flush=True)
-        final=bool(button(dialog,1).value)
-        if final and "removed" not in message.lower():
-            capture(dialog,"uninstall-message")
-        push(dialog,1 if final else 6)
+        final=message=="Kittix has been removed."
+        if final:
+            u.PostMessageW(dialog,0x10,0,0)  # WM_CLOSE, independent of standard button ID
+        else:
+            assert message.startswith(("Close Kittix first.","Remove components downloaded")),message
+            push(dialog,6)
         until=time.monotonic()+60
         while u.IsWindowVisible(dialog) and proc.poll() is None and time.monotonic()<until:
             if name(button(dialog,65535))!=message:break
             time.sleep(.15)
         if final:break
-    assert proc.wait(15)==0
+    assert final and proc.wait(15)==0
     assert not reg(key) and not start.exists() and not desktop.exists() and not app.exists()
     assert not reg(r"Classes\Kittix.Audio") and not reg(r"Classes\Kittix.Video")
     assert keep.read_text()=="Keep"
