@@ -8,8 +8,12 @@ mod components;
 #[path = "../../src/formats.rs"]
 #[allow(dead_code)]
 mod formats;
+#[path = "../../src/glyph.rs"]
+mod glyph;
 #[path = "../../src/logo.rs"]
 mod logo;
+#[path = "../../src/pixel.rs"]
+mod pixel;
 mod setup;
 mod wizard;
 // A local per-user installer. The portable ZIP follows the executable.

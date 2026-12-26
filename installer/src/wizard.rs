@@ -31,9 +31,9 @@ pub fn dependencies(tools: bool) -> Result<()> {
     CURRENT.store(0, Ordering::Relaxed);
     Ok(())
 }
-const BG: u32 = 0x201713;
-const SIDE: u32 = 0x30231e;
-const LINE: u32 = 0x493934;
+const BG: u32 = 0x1d1210;
+const SIDE: u32 = 0x392825;
+const LINE: u32 = 0x725751;
 const TEXT: u32 = 0xfff8f6;
 const DIM: u32 = 0xcbb8b0;
 const GOLD: u32 = 0x68baff;
@@ -44,16 +44,17 @@ const BACK: i32 = 3;
 const DESK: i32 = 4;
 const ASSOC: i32 = 5;
 const TOOLS: i32 = 6;
-const DEFAULTS: i32 = 7;
+const MENU: i32 = 7;
+const DEFAULTS: i32 = 8;
 const DONE: u32 = WM_APP + 1;
 struct State {
     page: usize,
-    options: [bool; 3],
+    options: [bool; 4],
     job: Option<thread::JoinHandle<Result<()>>>,
     error: String,
     step: i32,
 }
-thread_local! {static UI:RefCell<State>=const { RefCell::new(State{page:0,options:[true;3],job:None,error:String::new(),step:0}) };}
+thread_local! {static UI:RefCell<State>=const { RefCell::new(State{page:0,options:[true;4],job:None,error:String::new(),step:0}) };}
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain([0]).collect()
 }
@@ -72,6 +73,9 @@ unsafe fn fill(dc: HDC, r: RECT, c: u32) {
 }
 #[allow(clippy::too_many_arguments)]
 unsafe fn label(dc: HDC, mut r: RECT, s: &str, size: i32, bold: bool, c: u32, center: bool) {
+    if crate::pixel::label(dc, r, s, size, c, center) {
+        return;
+    }
     let font = CreateFontW(
         -size,
         0,
@@ -200,9 +204,9 @@ unsafe fn paint(hwnd: HWND, s: &State) {
             "Select components",
             "Ready to install",
             "Installing Kittix",
-            "You’re all set",
+            "All set!",
         ][s.page];
-        label(dc, rect(226, 40, 474, 50), title, 30, true, TEXT, false);
+        label(dc, rect(226, 26, 474, 50), title, 30, true, TEXT, false);
         let text = |y: i32, st: &str| label(dc, rect(228, y, 452, 88), st, 16, false, DIM, false);
         match s.page {
             1 => {
@@ -217,10 +221,10 @@ unsafe fn paint(hwnd: HWND, s: &State) {
                 if Media.available() {
                     text(220, "Media Tools already available");
                 }
-                text(264, "All 11 themes and icon sets are included.");
+
                 text(
                     312,
-                    "Registration adds Kittix to Open with. Choose defaults in Windows after installation.",
+                    "All 11 themes are included. You can choose default file types after installation.",
                 );
             }
             2 => {
@@ -349,35 +353,27 @@ unsafe fn draw(b: &DRAWITEMSTRUCT) {
     let dc = b.hDC;
     let r = b.rcItem;
     let pressed = b.itemState & ODS_SELECTED != 0;
-    if (DESK..=TOOLS).contains(&id) {
+    if (DESK..=MENU).contains(&id) {
         fill(dc, r, BG);
         let check = UI.with_borrow(|s| s.options[(id - DESK) as usize]);
-        fill(dc, rect(3, 11, 18, 18), if check { MINT } else { DIM });
-        if check {
-            label(dc, rect(3, 9, 18, 20), "✓", 16, true, BG, true);
-        } else {
-            fill(dc, rect(5, 13, 14, 14), BG);
-        }
-        label(dc, rect(33, 8, 409, 27), &st, 16, false, TEXT, false);
+        crate::pixel::check(dc, 4, 12, check as usize, BG, MINT, LINE);
+        label(dc, rect(33, 0, 415, 40), &st, 16, false, TEXT, false);
     } else {
-        fill(
-            dc,
-            r,
-            if pressed {
-                MINT
-            } else if id == NEXT {
-                GOLD
-            } else {
-                LINE
-            },
-        );
+        let accent = if pressed || id == DEFAULTS {
+            MINT
+        } else if id == NEXT {
+            GOLD
+        } else {
+            SIDE
+        };
+        crate::pixel::button(dc, r, accent, if accent == SIDE { LINE } else { TEXT });
         label(
             dc,
             r,
             &st,
             16,
             true,
-            if pressed || id == NEXT { BG } else { TEXT },
+            if accent == SIDE { TEXT } else { BG },
             true,
         );
     }
@@ -424,7 +420,7 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: usize, lp: isize) -> isize
                 DestroyWindow(h);
                 return 0;
             }
-            if (DESK..=TOOLS).contains(&id) && page == 1 {
+            if (DESK..=MENU).contains(&id) && page == 1 {
                 UI.with_borrow_mut(|s| s.options[(id - DESK) as usize] ^= true);
                 InvalidateRect(GetDlgItem(h, id), null(), 0);
                 return 0;
@@ -437,10 +433,10 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: usize, lp: isize) -> isize
                 if id == NEXT {
                     s.page += 1;
                     if page == 2 {
-                        let [desk, assoc, tools] = s.options;
+                        let [desk, assoc, tools, menu] = s.options;
                         let win = h as usize;
                         s.job = Some(thread::spawn(move || {
-                            let result = setup::install(desk, assoc, tools);
+                            let result = setup::install(desk, assoc, tools, menu);
                             PostMessageW(win as HWND, DONE, 0, 0);
                             result
                         }));
@@ -523,18 +519,19 @@ pub fn run() -> Result<()> {
             (DESK, "Create a desktop shortcut", 225, 126, 456),
             (
                 ASSOC,
-                "Register Kittix for audio and video files",
+                "Add Kittix to Open with for video and audio",
                 225,
                 169,
                 456,
             ),
             (
                 TOOLS,
-                "Media Tools   ·   Edit, record and export   (115 MB)",
+                "Media Tools - Edit, record and export (115 MB)",
                 225,
                 212,
                 456,
             ),
+            (MENU, "Play with Kittix in File Explorer", 225, 255, 456),
             (DEFAULTS, default_label.as_str(), 228, 240, 450),
             (CANCEL, "Cancel", 24, 384, 98),
             (BACK, "Back", 460, 384, 99),

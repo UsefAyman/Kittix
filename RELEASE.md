@@ -1,6 +1,18 @@
-# Kittix 0.7.5 for Windows x64
+# Kittix 0.7.6 for Windows x64
 
-[Windows downloads](https://github.com/usefayman/Kittix/releases/tag/v0.7.5) · [Player guide](GUIDE.md)
+[Windows downloads](https://github.com/usefayman/Kittix/releases/tag/v0.7.6) · [Player guide](GUIDE.md)
+
+## New in 0.7.6
+
+- Pick common video or audio formats, select a whole group, or mix individual extensions. Open the new pixel-art picker from Setup, **Help → Welcome** or **Tools → Preferences**.
+- Gold checks show pending choices. Green **Default** labels show what Windows already opens with Kittix. The count refreshes when you return from Windows Settings. Windows may require confirmation for each type.
+- Right-click a supported file and choose **Play with Kittix** without changing your default app. On Windows 11, check **Show more options**. New installations enable this by default. After an in-app update, enable it in the format picker.
+
+![Video and audio presets in Kittix](https://raw.githubusercontent.com/usefayman/Kittix/v0.7.6/installer/formats.png)
+
+On 0.7.4 or later, use **Help → Check for updates** and choose **Restart and update** after downloading. Earlier versions require a manual upgrade. Both packages are unsigned. Verify the downloads against SHA256SUMS.txt.
+
+[Default player guide](https://github.com/usefayman/Kittix/blob/v0.7.6/GUIDE.md#default-player)
 
 ## New in 0.7.5
 

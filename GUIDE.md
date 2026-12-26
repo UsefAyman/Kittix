@@ -1,4 +1,4 @@
-# Kittix 0.7.5 player guide
+# Kittix 0.7.6 player guide
 
 A Windows x64 local player written in Rust with a compact pixel interface and a 52-pixel playback strip.
 
@@ -25,9 +25,12 @@ The updater selects the matching Windows package, checks its size and GitHub SHA
 ### Default player
 
 1. Choose **Choose default video and audio formats** at the end of Setup, from **Help → Welcome** or **Tools → Preferences**. Keep a portable copy in a permanent folder first.
-2. Select **All video formats**, **All audio formats**, or individual checkboxes. For example, select MP4 and MKV only to leave music with your current player.
-3. Click **Open Windows Default apps**. Confirm Kittix for the selected file types. If Windows opens the general page, search for Kittix. Windows may ask you to choose each extension individually.
-4. Return to the picker and click **Check defaults**. The Kittix label marks the extensions Windows actually opens with this copy. Clearing a checkbox does not undo an existing Windows default. To change back, choose another player in Windows Settings.
+2. Pick **Common video** (MP4, MKV, AVI, MOV, WebM) or **Common audio** (MP3, WAV, FLAC, AAC). Each button replaces the selection in its own group. Choose **All video** or **All audio** for the whole group, or check individual extensions.
+3. Gold checks show your selection. Green **Default** marks formats Windows already opens with this copy. Kittix skips them automatically. **Clear selection** clears pending checks only.
+4. Choose **Open Windows Default apps** and confirm Kittix for the selected file types. If Windows opens the general page, search for Kittix. Windows may ask for each extension separately.
+5. Return to the picker to refresh the count automatically, or use **Check defaults**.
+
+To play a file without changing its default app, turn on **Play with Kittix in the File Explorer menu** in the same window. The switch takes effect immediately for all supported types. Right-click a file and select **Play with Kittix**. On Windows 11, look under **Show more options**. Turn the switch off before moving a portable copy.
 
 | Group | Registered extensions |
 | --- | --- |
@@ -38,7 +41,7 @@ Registration alone leaves existing defaults unchanged. You can switch back anyti
 
 ### Optional Features / Add-ons
 
-All 11 themes and their transport icons come with the player. Setup preselects the desktop shortcut, file registration and Media Tools. Clear **Media Tools** to skip downloading FFmpeg and FFprobe from Gyan’s Essentials build. To install later, press comma, select Optional Features / Add-ons and choose Media Tools. The progress bar tracks the download and extraction. Quick Edit, recording and dialogue search offer the same installation prompt on first use.
+All 11 themes and their transport icons come with the player. Setup preselects the desktop shortcut, file registration, **Play with Kittix** in File Explorer and Media Tools. Clear **Media Tools** to skip downloading FFmpeg and FFprobe from Gyan’s Essentials build. To install later, press comma, select Optional Features / Add-ons and choose Media Tools. The progress bar tracks the download and extraction. Quick Edit, recording and dialogue search offer the same installation prompt on first use.
 
 Kittix stores downloads in `%LOCALAPPDATA%\Kittix\components`. Close the editor and finish recording before removing Media Tools. External tools are never removed. The uninstaller asks whether to keep downloaded components for portable copies. Settings and media remain in place.
 

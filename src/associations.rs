@@ -93,3 +93,66 @@ fn unique_formats() {
         r#""Path with spaces" "%1""#
     );
 }
+
+// An explicit Explorer verb, independent of the default player and Open With.
+fn verb(ext: &str) -> String {
+    format!(r"Software\Classes\SystemFileAssociations\.{ext}\shell\Kittix.Play")
+}
+fn verb_owner(user: &RegKey, ext: &str) -> io::Result<Option<String>> {
+    match user.open_subkey(verb(ext)) {
+        Ok(key) => Ok(Some(key.open_subkey("command")?.get_value("")?)),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(e),
+    }
+}
+#[allow(dead_code)]
+pub fn menu_enabled(exe: &Path) -> bool {
+    let user = RegKey::predef(HKEY_CURRENT_USER);
+    let expected = command(exe);
+    VIDEO
+        .iter()
+        .chain(AUDIO)
+        .all(|ext| verb_owner(&user, ext).is_ok_and(|v| v.as_ref() == Some(&expected)))
+}
+pub fn set_menu(exe: &Path, on: bool) -> io::Result<()> {
+    let user = RegKey::predef(HKEY_CURRENT_USER);
+    let expected = command(exe);
+    let mut changes = Vec::new();
+    for ext in VIDEO.iter().chain(AUDIO) {
+        match verb_owner(&user, ext) {
+            Ok(Some(other)) if other != expected && on => {
+                return Err(io::Error::new(
+                    io::ErrorKind::AlreadyExists,
+                    "Another copy owns this menu. Disable it there first.",
+                ))
+            }
+            Ok(Some(other)) if other == expected && !on => changes.push(verb(ext)),
+            Ok(None) if on => changes.push(verb(ext)),
+            Err(e) if on => return Err(e),
+            _ => {}
+        }
+    }
+    for (i, path) in changes.iter().enumerate() {
+        if on {
+            let create = || -> io::Result<()> {
+                let entry = user.create_subkey(path)?.0;
+                entry.set_value("", &"Play with Kittix")?;
+                entry.set_value("Icon", &format!("\"{}\",0", exe.display()))?;
+                entry.set_value("MultiSelectModel", &"Single")?;
+                entry.create_subkey("command")?.0.set_value("", &expected)
+            };
+            if let Err(e) = create() {
+                for key in &changes[..=i] {
+                    let _ = user.delete_subkey_all(key);
+                }
+                return Err(e);
+            }
+        } else {
+            user.delete_subkey_all(path)?;
+        }
+    }
+    if !changes.is_empty() {
+        unsafe { SHChangeNotify(0x08000000, 0, 0, 0) }
+    }
+    Ok(())
+}

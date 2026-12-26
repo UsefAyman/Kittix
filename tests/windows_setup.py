@@ -63,7 +63,7 @@ def capture(h,file):
     g.DeleteDC(m)
     u.ReleaseDC(h,d)
 def launch():
-    p=subprocess.Popen([str(Path("release/Kittix-0.7.5-Setup.exe").resolve())])
+    p=subprocess.Popen([str(Path("release/Kittix-0.7.6-Setup.exe").resolve())])
     h=window(p,"KittixWizard")
     time.sleep(.4)
     return p,h
@@ -83,20 +83,27 @@ p,h=launch()
 capture(h,"welcome")
 push(h,1)
 capture(h,"components")
-assert not u.IsWindowVisible(button(h,7))
+assert not u.IsWindowVisible(button(h,8))
 push(h,3)
 push(h,2)
 assert p.wait(10)==0 and not app.exists() and not store.exists()
 print("Back and Cancel left the profile clean",flush=True)
-with zipfile.ZipFile("release/Kittix-0.7.5-portable.zip") as z:
+with zipfile.ZipFile("release/Kittix-0.7.6-portable.zip") as z:
     assert z.testzip() is None
     assert [f for f in z.namelist() if f.lower().endswith((".exe",".dll"))]==["Kittix.exe"]
     z.extractall("portable")
+def explorer(on):
+    for ext in ("mp4","mkv","mp3","flac"):
+        path=rf"Classes\SystemFileAssociations\.{ext}\shell\Kittix.Play"
+        assert reg(path)==on
+        if on:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,"Software\\"+path) as k:
+                assert winreg.QueryValue(k,"command")==f'"{app / "Kittix.exe"}" "%1"'
 for extras in (False,True):
     p,h=launch()
     push(h,1)
     if not extras:
-        for i in (4,5,6):push(h,i)
+        for i in (4,5,6,7):push(h,i)
         capture(h,"deselected")
     push(h,1)
     assert name(button(h,1))=="Install"
@@ -107,14 +114,24 @@ for extras in (False,True):
         time.sleep(.25)
     capture(h,"result"+str(int(extras)))
     assert name(button(h,1))=="Finish",("installation failed",p.poll(),list(store.glob("*")))
-    assert u.IsWindowVisible(button(h,7)) and "video and audio formats" in name(button(h,7))
+    assert u.IsWindowVisible(button(h,8)) and "video and audio formats" in name(button(h,8))
     if not extras:
         assert not reg(r"Classes\Kittix.Video")
-        push(h,7)
+        push(h,8)
         picker=window(p,"KittixFormats")
         assert not u.IsWindowEnabled(button(picker,20))
-        push(picker,10)
         def checked(i):return u.SendMessageW(button(picker,i),0xF0,0,0)
+        explorer(False)
+        push(picker,26)
+        explorer(True)
+        push(picker,26)
+        explorer(False)
+        push(picker,12)
+        push(picker,13)
+        assert [i for i in range(100,130) if checked(i)]==[100,102,103,104,106,116,117,118,119]
+        push(picker,24)
+        assert not any(checked(i) for i in range(100,130))
+        push(picker,10)
         assert all(checked(i)==1 for i in range(100,116))
         assert all(checked(i)==0 for i in range(116,130))
         push(picker,101)
@@ -133,6 +150,7 @@ for extras in (False,True):
             assert winreg.QueryValueEx(types,ext)[0]=="Kittix."+kind
     push(h,1)
     assert p.wait(12)==0
+    explorer(extras)
     assert reg(key) and start.is_file() and desktop.is_file()==extras
     assert reg("Classes/Kittix.Video".replace("/","\\")) and reg(r"Classes\Kittix.Audio")
     assert (store/"media-9.0.2/bin/ffmpeg.exe").is_file()==extras
@@ -161,6 +179,7 @@ for extras in (False,True):
             time.sleep(.15)
         if final:break
     assert final and proc.wait(15)==0
+    explorer(False)
     assert not reg(key) and not start.exists() and not desktop.exists() and not app.exists()
     assert not reg(r"Classes\Kittix.Audio") and not reg(r"Classes\Kittix.Video")
     assert keep.read_text()=="Keep"

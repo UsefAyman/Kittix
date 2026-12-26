@@ -22,7 +22,7 @@ impl App {
             );
             p.push(
                 associations::default_label(),
-                "Choose formats",
+                "Explorer menu",
                 Configure(Choice::Register),
                 false,
             );
@@ -72,7 +72,7 @@ impl App {
             );
             p.push(
                 associations::default_label(),
-                "Choose formats",
+                "Explorer menu",
                 Configure(Choice::Register),
                 false,
             );

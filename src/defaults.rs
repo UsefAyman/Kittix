@@ -17,7 +17,11 @@ use windows_sys::{
         Foundation::*,
         Graphics::Gdi::*,
         System::LibraryLoader::GetModuleHandleW,
-        UI::{Input::KeyboardAndMouse::*, Shell::ShellExecuteW, WindowsAndMessaging::*},
+        UI::{
+            Input::KeyboardAndMouse::*,
+            Shell::{DefSubclassProc, SetWindowSubclass, ShellExecuteW},
+            WindowsAndMessaging::*,
+        },
     },
 };
 const VIDEO_ID: i32 = 10;
@@ -27,7 +31,26 @@ const OPEN: i32 = 20;
 const STATUS: i32 = 21;
 const HELP: i32 = 22;
 const REFRESH: i32 = 23;
-const BG: u32 = 0x201713;
+use crate::{
+    associations::{menu_enabled, set_menu},
+    pixel::*,
+};
+const BG: u32 = 0x19110f;
+const SIDE: u32 = 0x392825;
+const LINE: u32 = 0x725751;
+const GOLD: u32 = 0x67bcff;
+const MINT: u32 = 0xcef191;
+const TEXT: u32 = 0xeae4e1;
+const DIM: u32 = 0xc2afa9;
+const MENU: i32 = 26;
+const CLEAR: i32 = 24;
+fn common(ext: &str) -> bool {
+    matches!(
+        ext,
+        "mp4" | "mkv" | "avi" | "mov" | "webm" | "mp3" | "wav" | "flac" | "aac"
+    )
+}
+
 thread_local! {static ACTUAL:Cell<[bool;FORMAT_COUNT]>=const{Cell::new([false;FORMAT_COUNT])};}
 #[link(name = "shlwapi")]
 extern "system" {
@@ -78,50 +101,69 @@ unsafe fn label(h: HWND, id: i32, s: &str) {
     SetWindowTextW(GetDlgItem(h, id), wide(s).as_ptr());
 }
 unsafe fn refresh(h: HWND, query: bool) {
-    let picks = selected(h);
     if query {
         if let Ok(exe) = std::env::current_exe() {
             let mut actual = [false; FORMAT_COUNT];
             for (i, ext) in formats().enumerate() {
                 actual[i] = current(ext, &exe);
+                let item = GetDlgItem(h, FIRST + i as i32);
+                if actual[i] {
+                    SendMessageW(item, BM_SETCHECK, 0, 0);
+                }
+                EnableWindow(item, (!actual[i]) as i32);
                 label(
                     h,
                     FIRST + i as i32,
-                    &format!(".{}{}", ext, if actual[i] { "  (Kittix)" } else { "" }),
+                    &format!(".{}{}", ext, if actual[i] { "   Default" } else { "" }),
                 );
             }
             ACTUAL.set(actual);
+            SendMessageW(
+                GetDlgItem(h, MENU),
+                BM_SETCHECK,
+                menu_enabled(&exe) as usize,
+                0,
+            );
         }
     }
+    let picks = selected(h);
+    let actual = ACTUAL.get();
     for id in [VIDEO_ID, AUDIO_ID] {
-        let group = &picks[range(id)];
-        let state = if group.iter().all(|&v| v) {
-            1
-        } else if group.contains(&true) {
-            2
-        } else {
+        let available = range(id).filter(|&i| !actual[i]).count();
+        let count = range(id).filter(|&i| picks[i]).count();
+        let state = if count == 0 {
             0
+        } else if count == available {
+            1
+        } else {
+            2
         };
         SendMessageW(GetDlgItem(h, id), BM_SETCHECK, state, 0);
+        EnableWindow(GetDlgItem(h, id), (available > 0) as i32);
+        EnableWindow(
+            GetDlgItem(h, id + 2),
+            formats()
+                .enumerate()
+                .any(|(i, e)| range(id).contains(&i) && common(e) && !actual[i]) as i32,
+        );
     }
-    let total = picks.iter().filter(|v| **v).count();
-    let actual = ACTUAL.get();
-    let done = (0..FORMAT_COUNT).filter(|&i| picks[i] && actual[i]).count();
-    EnableWindow(GetDlgItem(h, OPEN), (total > 0) as i32);
+    let pending = picks.iter().filter(|v| **v).count();
+    let done = actual.iter().filter(|v| **v).count();
+    for id in [OPEN, CLEAR] {
+        EnableWindow(GetDlgItem(h, id), (pending > 0) as i32);
+    }
     label(
         h,
         STATUS,
-        &if total == 0 {
-            "Select formats below. (Kittix) marks a current Windows default.".into()
-        } else {
-            format!(
-                "{total} selected    /    {done} already open with Kittix    /    {} remaining",
-                total - done
-            )
-        },
+        &format!("{done} of {FORMAT_COUNT} already open with Kittix    /    {pending} to confirm"),
     );
+    RedrawWindow(h, null(), null_mut(), RDW_INVALIDATE | RDW_ALLCHILDREN);
 }
 unsafe fn settings(h: HWND) -> std::io::Result<()> {
+    refresh(h, true);
+    if !selected(h).contains(&true) {
+        return Ok(());
+    }
     let exe = std::env::current_exe()?;
     register_selection(&exe, &selected(h))?;
     launch_settings(h)
@@ -153,23 +195,169 @@ unsafe fn launch_settings(h: HWND) -> std::io::Result<()> {
     }
     Err(std::io::Error::last_os_error())
 }
+
+unsafe fn draw_control(h: HWND, dc: HDC) {
+    let id = GetDlgCtrlID(h);
+    let mut r = RECT::default();
+    GetClientRect(h, &mut r);
+    let mut buf = [0u16; 160];
+    let n = GetWindowTextW(h, buf.as_mut_ptr(), 160);
+    let s = String::from_utf16_lossy(&buf[..n as usize]);
+    let enabled = IsWindowEnabled(h) != 0;
+    let focus = GetFocus() == h;
+    let group = matches!(id, VIDEO_ID | AUDIO_ID);
+    let panel = group || id >= FIRST || matches!(id, 12 | 13);
+    let bg = if panel { SIDE } else { BG };
+    block(dc, 0, 0, r.right, r.bottom, bg);
+    if matches!(id, 1 | HELP | STATUS) {
+        crate::pixel::label(
+            dc,
+            r,
+            &s,
+            if id == 1 { 22 } else { 16 },
+            match id {
+                1 => GOLD,
+                STATUS => MINT,
+                _ => DIM,
+            },
+            false,
+        );
+    } else if group || id >= FIRST || id == MENU {
+        let state = SendMessageW(h, BM_GETCHECK, 0, 0) as usize;
+        let active = id >= FIRST && !enabled;
+        if focus {
+            block(dc, 0, 0, r.right, r.bottom, LINE);
+        }
+        check(
+            dc,
+            5,
+            (r.bottom - 16) / 2,
+            if active { 1 } else { state },
+            BG,
+            if active || id == MENU { MINT } else { GOLD },
+            if focus { TEXT } else { DIM },
+        );
+        r.left = 30;
+        crate::pixel::label(
+            dc,
+            r,
+            &s,
+            16,
+            if active {
+                MINT
+            } else if !enabled {
+                DIM
+            } else if group || state == 1 {
+                GOLD
+            } else {
+                TEXT
+            },
+            false,
+        );
+    } else {
+        let accent = if enabled && SendMessageW(h, BM_GETSTATE, 0, 0) & 4 != 0 {
+            MINT
+        } else if enabled && id == OPEN {
+            GOLD
+        } else if panel {
+            BG
+        } else {
+            SIDE
+        };
+        button(
+            dc,
+            r,
+            accent,
+            if focus {
+                MINT
+            } else if accent == GOLD {
+                TEXT
+            } else {
+                LINE
+            },
+        );
+        crate::pixel::label(
+            dc,
+            r,
+            &s,
+            16,
+            if !enabled {
+                DIM
+            } else if accent == MINT || accent == GOLD {
+                BG
+            } else {
+                TEXT
+            },
+            true,
+        );
+    }
+}
+unsafe extern "system" fn skin(
+    h: HWND,
+    msg: u32,
+    wp: usize,
+    lp: isize,
+    _: usize,
+    _: usize,
+) -> isize {
+    match msg {
+        WM_PAINT => {
+            let mut ps = zeroed();
+            let dc = BeginPaint(h, &mut ps);
+            draw_control(h, dc);
+            EndPaint(h, &ps);
+            0
+        }
+        WM_PRINTCLIENT => {
+            draw_control(h, wp as HDC);
+            0
+        }
+        WM_ERASEBKGND => 1,
+        _ => {
+            let result = DefSubclassProc(h, msg, wp, lp);
+            if matches!(
+                msg,
+                WM_SETFOCUS | WM_KILLFOCUS | BM_SETSTATE | BM_SETCHECK | WM_ENABLE
+            ) {
+                InvalidateRect(h, null(), 0);
+            }
+            result
+        }
+    }
+}
+unsafe fn backdrop(dc: HDC) {
+    block(dc, 0, 0, 720, 514, BG);
+    DrawIconEx(
+        dc,
+        21,
+        12,
+        LoadIconW(GetModuleHandleW(null()), 1 as _),
+        48,
+        48,
+        0,
+        null_mut(),
+        DI_NORMAL,
+    );
+    for (x, y, c) in [(638, 40, MINT), (658, 21, GOLD), (686, 44, GOLD)] {
+        block(dc, x - 4, y, 10, 2, c);
+        block(dc, x, y - 4, 2, 10, c);
+    }
+    for x in [18, 366] {
+        block(dc, x, 74, 336, 293, LINE);
+        block(dc, x + 2, 76, 332, 289, SIDE);
+        block(dc, x + 12, 119, 312, 1, LINE);
+    }
+    block(dc, 18, 448, 684, 1, LINE);
+}
 unsafe extern "system" fn proc(h: HWND, msg: u32, wp: usize, lp: isize) -> isize {
     match msg {
-        WM_CTLCOLORSTATIC | WM_CTLCOLORBTN => {
-            let dc = wp as HDC;
-            let id = GetDlgCtrlID(lp as HWND);
-            SetTextColor(
-                dc,
-                match id {
-                    VIDEO_ID | AUDIO_ID | STATUS => 0xcef191,
-                    1 => 0x68baff,
-                    _ => 0xfff8f6,
-                },
-            );
-            SetBkColor(dc, BG);
-            SetDCBrushColor(dc, BG);
-            return GetStockObject(DC_BRUSH) as isize;
+        WM_PAINT => {
+            let mut ps = zeroed();
+            let dc = BeginPaint(h, &mut ps);
+            backdrop(dc);
+            EndPaint(h, &ps);
         }
+        WM_PRINTCLIENT => backdrop(wp as HDC),
         WM_ACTIVATE if wp & 65535 != 0 && !GetDlgItem(h, OPEN).is_null() => refresh(h, true),
         WM_COMMAND => {
             let id = (wp & 65535) as i32;
@@ -177,17 +365,34 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: usize, lp: isize) -> isize
                 2 => {
                     DestroyWindow(h);
                 }
-                VIDEO_ID | AUDIO_ID => {
-                    let check = SendMessageW(GetDlgItem(h, id), BM_GETCHECK, 0, 0) != 1;
-                    for i in range(id) {
-                        SendMessageW(
-                            GetDlgItem(h, FIRST + i as i32),
-                            BM_SETCHECK,
-                            check as usize,
-                            0,
-                        );
+
+                VIDEO_ID | AUDIO_ID | 12 | 13 | CLEAR => {
+                    let group = if matches!(id, 12 | 13) { id - 2 } else { id };
+                    let on = id != CLEAR && SendMessageW(GetDlgItem(h, id), BM_GETCHECK, 0, 0) != 1;
+                    for (i, ext) in formats().enumerate() {
+                        if !ACTUAL.get()[i] && (id == CLEAR || range(group).contains(&i)) {
+                            let pick = on && (!matches!(id, 12 | 13) || common(ext));
+                            SendMessageW(
+                                GetDlgItem(h, FIRST + i as i32),
+                                BM_SETCHECK,
+                                pick as usize,
+                                0,
+                            );
+                        }
                     }
                     refresh(h, false);
+                }
+                MENU => {
+                    let on = SendMessageW(GetDlgItem(h, MENU), BM_GETCHECK, 0, 0) == 1;
+                    if let Err(e) = std::env::current_exe().and_then(|exe| set_menu(&exe, on)) {
+                        MessageBoxW(
+                            h,
+                            wide(&format!("Could not change the Explorer menu: {e}")).as_ptr(),
+                            w!("Kittix"),
+                            MB_ICONERROR,
+                        );
+                    }
+                    refresh(h, true);
                 }
                 OPEN => {
                     if let Err(e) = settings(h) {
@@ -222,8 +427,8 @@ pub fn run() {
         let mut r = RECT {
             left: 0,
             top: 0,
-            right: 668,
-            bottom: 504,
+            right: 720,
+            bottom: 514,
         };
         AdjustWindowRect(&mut r, style, 0);
         let (width, height) = (r.right - r.left, r.bottom - r.top);
@@ -250,26 +455,12 @@ pub fn run() {
             );
             return;
         }
-        let font = |size: i32, weight| {
-            CreateFontW(
-                -size,
-                0,
-                0,
-                0,
-                weight,
-                0,
-                0,
-                0,
-                1,
-                0,
-                0,
-                5,
-                0,
-                w!("Segoe UI"),
-            )
-        };
-        let body = font(16, 400);
-        let heading = font(21, 650);
+        windows_sys::Win32::Graphics::Dwm::DwmSetWindowAttribute(
+            h,
+            20,
+            (&1i32 as *const i32).cast(),
+            4,
+        );
         let item = |id: i32, name: &str, x, y, width, height, kind: i32| {
             let child = CreateWindowExW(
                 0,
@@ -291,57 +482,56 @@ pub fn run() {
                 instance,
                 null(),
             );
-            SendMessageW(
-                child,
-                WM_SETFONT,
-                if id == 1 { heading } else { body } as usize,
-                0,
-            );
+
+            SetWindowSubclass(child, Some(skin), 1, 0);
         };
-        item(
-            1,
-            "Choose where Kittix plays by default",
-            22,
-            12,
-            620,
-            30,
-            -1,
-        );
-        item(STATUS, "", 22, 46, 620, 24, -1);
-        for (id, title, y) in [
-            (VIDEO_ID, "All video formats", 76),
-            (AUDIO_ID, "All audio formats", 236),
+        item(1, "Default player", 84, 10, 510, 28, -1);
+        item(STATUS, "", 84, 39, 510, 22, -1);
+        for (id, title, preset, x) in [
+            (VIDEO_ID, "All video", "Common video", 30),
+            (AUDIO_ID, "All audio", "Common audio", 378),
         ] {
-            item(id, title, 22, y, 280, 26, BS_3STATE);
+            item(id, title, x, 82, 154, 30, BS_3STATE);
+            item(id + 2, preset, x + 164, 82, 148, 30, BS_PUSHBUTTON);
             for (n, i) in range(id).enumerate() {
                 item(
                     FIRST + i as i32,
                     "",
-                    28 + (n % 4) as i32 * 155,
-                    y + 32 + (n / 4) as i32 * 30,
-                    150,
-                    26,
+                    x + (n % 2) as i32 * 158,
+                    126 + (n / 2) as i32 * 29,
+                    154,
+                    27,
                     BS_AUTOCHECKBOX,
                 );
             }
         }
         item(
+            MENU,
+            "Play with Kittix in the File Explorer menu",
+            18,
+            376,
+            490,
+            32,
+            BS_AUTOCHECKBOX,
+        );
+        item(CLEAR, "Clear selection", 540, 376, 162, 32, BS_PUSHBUTTON);
+        item(
             HELP,
-            "Confirm in Windows. Unchecked formats keep their current player.",
+            "Pick formats above, then confirm each one in Windows. Other formats stay unchanged.",
             22,
-            404,
-            635,
-            36,
+            411,
+            680,
+            28,
             -1,
         );
-        item(REFRESH, "Check defaults", 22, 450, 156, 36, BS_PUSHBUTTON);
-        item(2, "Close", 302, 450, 108, 36, BS_PUSHBUTTON);
+        item(REFRESH, "Check defaults", 18, 462, 162, 36, BS_PUSHBUTTON);
+        item(2, "Close", 322, 462, 118, 36, BS_PUSHBUTTON);
         item(
             OPEN,
             "Open Windows Default apps",
-            420,
-            450,
-            226,
+            454,
+            462,
+            248,
             36,
             BS_PUSHBUTTON,
         );
@@ -359,12 +549,11 @@ pub fn run() {
                 DispatchMessageW(&m);
             }
         }
-        DeleteObject(body);
-        DeleteObject(heading);
     }
 }
 #[test]
 fn selection_groups() {
+    assert_eq!(formats().filter(|e| common(e)).count(), 9);
     assert_eq!(formats().count(), FORMAT_COUNT);
     assert_eq!(range(VIDEO_ID).len(), VIDEO.len());
     assert_eq!(range(AUDIO_ID).len(), AUDIO.len());

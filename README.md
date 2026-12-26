@@ -4,7 +4,7 @@
 <p align="center">
 <img alt="Rust" src="https://img.shields.io/badge/Rust-2021-ffbc67?style=flat-square">
 <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-91f1ce?style=flat-square">
-<a href="https://github.com/usefayman/Kittix/tree/v0.7.5"><img alt="Source v0.7.5" src="https://img.shields.io/badge/source-v0.7.5-ff9b87?style=flat-square"></a>
+<a href="https://github.com/usefayman/Kittix/tree/v0.7.6"><img alt="Source v0.7.6" src="https://img.shields.io/badge/source-v0.7.6-ff9b87?style=flat-square"></a>
 <a href="#license"><img alt="Project license pending" src="https://img.shields.io/badge/license-pending-a7adbb?style=flat-square"></a>
 </p>
 
@@ -16,7 +16,7 @@ Kittix plays local video and music on Windows. Drop in a season, jump to a line 
 
 ## Windows builds
 
-[**Download Setup**](https://github.com/usefayman/Kittix/releases/download/v0.7.5/Kittix-0.7.5-Setup.exe) · [Portable ZIP](https://github.com/usefayman/Kittix/releases/download/v0.7.5/Kittix-0.7.5-portable.zip) · [SHA-256 checksums](https://github.com/usefayman/Kittix/releases/download/v0.7.5/SHA256SUMS.txt)
+[**Download Setup**](https://github.com/usefayman/Kittix/releases/download/v0.7.6/Kittix-0.7.6-Setup.exe) · [Portable ZIP](https://github.com/usefayman/Kittix/releases/download/v0.7.6/Kittix-0.7.6-portable.zip) · [SHA-256 checksums](https://github.com/usefayman/Kittix/releases/download/v0.7.6/SHA256SUMS.txt)
 
 **Setup** · Choose **Next → Select components → Next → Install → Finish**, then open Kittix from Start. A desktop shortcut and file registration are optional. Windows controls your default apps.
 
@@ -30,7 +30,7 @@ Kittix plays local video and music on Windows. Drop in a season, jump to a line 
 | Media Tools | 115 MB optional | Quick Edit, exports, recording, snapshots, previews and dialogue tools. |
 | Themes | Included | All 11 themes and matching icon sets work offline. |
 
-Setup preselects the desktop shortcut, file registration and Media Tools when available. Uncheck anything you want to skip. Manage Media Tools later under **Tools → Preferences → Optional Features / Add-ons**. Pressing **F7** without Media Tools offers to install them and open the editor. Kittix reuses compatible external tools. [Installation guide](GUIDE.md#run) · [Component manifest](components/manifest.json)
+Setup preselects the desktop shortcut, file registration, **Play with Kittix** in File Explorer and Media Tools when available. Uncheck anything you want to skip. Manage Media Tools later under **Tools → Preferences → Optional Features / Add-ons**. Pressing **F7** without Media Tools offers to install them and open the editor. Kittix reuses compatible external tools. [Installation guide](GUIDE.md#run) · [Component manifest](components/manifest.json)
 
 <details>
 <summary>See the in-app add-on manager</summary>

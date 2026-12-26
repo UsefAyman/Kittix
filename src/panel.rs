@@ -453,7 +453,7 @@ impl App {
                 );
                 p.push(
                     associations::default_label(),
-                    "Choose formats",
+                    "Explorer menu",
                     Configure(welcome::Choice::Register),
                     false,
                 );

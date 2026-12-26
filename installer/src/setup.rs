@@ -41,7 +41,7 @@ pub fn root() -> Result<PathBuf> {
             .join(r"Programs\Kittix"),
     )
 }
-pub fn install(desktop: bool, assoc: bool, tools: bool) -> Result<()> {
+pub fn install(desktop: bool, assoc: bool, tools: bool, menu: bool) -> Result<()> {
     let dir = root()?;
     let exe = dir.join("Kittix.exe");
     let uninstall = dir.join("Uninstall.exe");
@@ -92,6 +92,9 @@ pub fn install(desktop: bool, assoc: bool, tools: bool) -> Result<()> {
                 bytes: fs::read(dest)?.into(),
             },
         )?;
+    }
+    if menu {
+        associations::set_menu(&exe, true)?;
     }
     if assoc {
         associations::register(&exe)?;
@@ -202,6 +205,7 @@ pub fn uninstall() -> Result<()> {
             }
         }
     }
+    associations::set_menu(&exe, false)?;
     unregister(&user, &exe)?;
     // A running PE cannot be deleted. Move only this uninstaller into the user's temp directory.
     let temp = env::temp_dir().join(format!(
