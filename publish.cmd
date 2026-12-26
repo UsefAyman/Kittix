@@ -13,7 +13,7 @@ if /i not "%~1"=="--publish" if /i not "%~1"=="--check" (
  echo Use publish.cmd --check or publish.cmd --publish
  exit /b 1
 )
-powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $urls=@(git remote get-url --push --all origin); if($urls.Count -ne 1 -or $urls[0] -cne $env:URL -or (git remote get-url origin) -cne $env:URL){throw 'Unexpected GitHub remote'}; if((git rev-parse HEAD) -ne (git rev-list -1 )){throw 'Release tag mismatch'}; if((git branch --show-current) -ne 'main' -or (git status --porcelain)){throw 'Expected a clean main branch'}; $s=Get-Content -LiteralPath $env:SUMS; if($s.Count -ne 2){throw 'Unexpected checksums'}; foreach($path in $env:SETUP,$env:ZIP){$file=Get-Item -LiteralPath $path; if($s -notcontains ((Get-FileHash -LiteralPath $path).Hash+'  '+$file.Name)){throw 'Checksum mismatch'}}" || exit /b 1
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $urls=@(git remote get-url --push --all origin); if($urls.Count -ne 1 -or $urls[0] -cne $env:URL -or (git remote get-url origin) -cne $env:URL){throw 'Unexpected GitHub remote'}; if((git rev-parse HEAD) -ne (git rev-list -1 $env:TAG)){throw 'Release tag mismatch'}; if((git branch --show-current) -ne 'main' -or (git status --porcelain)){throw 'Expected a clean main branch'}; $s=Get-Content -LiteralPath $env:SUMS; if($s.Count -ne 2){throw 'Unexpected checksums'}; foreach($path in $env:SETUP,$env:ZIP){$file=Get-Item -LiteralPath $path; if($s -notcontains ((Get-FileHash -LiteralPath $path).Hash+'  '+$file.Name)){throw 'Checksum mismatch'}}" || exit /b 1
 echo Verified local release and %URL%.
 if /i "%~1"=="--check" exit /b 0
 set "LOGIN="
