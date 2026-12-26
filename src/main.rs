@@ -11,6 +11,7 @@ mod formats;
 mod logo;
 mod menus;
 mod plus_menu;
+mod updates;
 mod welcome;
 use extras::{Feature, Tab};
 mod edit;
@@ -111,6 +112,7 @@ enum Act {
 use Act::*;
 struct App {
     addons: addons::Manager,
+    updates: updates::Updates,
     defaults: bool,
     plus: extras::Plus,
     capture: capture::Capture,
@@ -560,6 +562,7 @@ impl App {
     }
     unsafe fn update(&mut self) {
         self.tick = self.tick.wrapping_add(1);
+        self.poll_updates();
         self.poll_addons();
         self.tick_plus();
         self.poll_capture();
@@ -1006,7 +1009,9 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, wp: usize, lp: isize) -> 
                     a.note("Please wait for the component operation to finish");
                     return 0;
                 }
-                a.checkpoint();
+                if !a.updates.restarting {
+                    a.checkpoint();
+                }
                 a.closing = true;
                 ShowWindow(hwnd, SW_HIDE);
                 a.retire();
@@ -1103,6 +1108,8 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, wp: usize, lp: isize) -> 
                                 a.settings.library.theme = (a.tick - 17) as usize;
                             }
                             28 => a.settings.library.theme = 0,
+                            31 => a.page(Page::News),
+                            32 => a.page(Page::Updates),
                             33 => a.page(Page::Addons),
                             29 => {
                                 a.settings.library.archive.added =
@@ -1632,6 +1639,7 @@ fn main() {
         };
         let mut a = App {
             addons: Default::default(),
+            updates: Default::default(),
             plus: Default::default(),
             capture: Default::default(),
             editor: Default::default(),
@@ -1686,6 +1694,7 @@ fn main() {
         } else if !smoke && !a.settings.library.welcomed {
             a.page(Page::Welcome(false))
         }
+        a.startup_updates();
         APP.with(|c| *c.borrow_mut() = Some(a));
         #[cfg(test)]
         {

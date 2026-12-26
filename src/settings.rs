@@ -6,6 +6,12 @@ use std::{
 pub struct Settings {
     pub volume: i32,
     #[serde(default)]
+    pub seen_version: String,
+    #[serde(default)]
+    pub no_updates: bool,
+    #[serde(default)]
+    pub auto_download: bool,
+    #[serde(default)]
     pub library: crate::library::Library,
     #[serde(default)]
     pub prefs: crate::tools::Preferences,
@@ -23,6 +29,9 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             volume: 65,
+            seen_version: String::new(),
+            no_updates: false,
+            auto_download: false,
             positions: vec![],
             lengths: vec![],
             prefs: Default::default(),
@@ -132,6 +141,9 @@ fn replace_keeps_previous_settings_when_staging_fails() {
 fn resume_rules() {
     let mut s = Settings {
         volume: 30,
+        seen_version: String::new(),
+        no_updates: false,
+        auto_download: false,
         positions: vec![],
         lengths: vec![],
         prefs: Default::default(),

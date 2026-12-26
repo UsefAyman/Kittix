@@ -22,6 +22,14 @@ Kittix plays local video and music on Windows. Drop in a season, jump to a line 
 
 **Portable** · Extract the whole ZIP and run `Kittix.exe`. The player offers to download VLC if needed. This edition shares the same settings folder as Setup.
 
+### Update from the player
+
+Versions through 0.7.3 need one manual upgrade. Starting with 0.7.4, Kittix checks GitHub for stable releases at startup. Open **Help → Check for updates** to download an update and select **Restart and update** when ready. Enable automatic downloads to skip the download step. The player shows **What's new** once after upgrading. [How updates work](GUIDE.md#updates)
+
+![Update preferences](updates.png)
+
+![What’s new after an update](news.png)
+
 ### Make Kittix your default player
 
 Choose **Set as default player for all 30 formats** on the final Setup page or under **Help → Welcome**. Kittix registers 16 video and 14 audio formats and opens Windows Default apps. Choose Kittix for the file types you want. Windows may ask you to confirm each one separately. [See the format list and instructions](GUIDE.md#default-player)

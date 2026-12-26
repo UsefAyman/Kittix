@@ -109,6 +109,20 @@ pub(super) unsafe fn exercise(win: HWND) {
         ));
     }
     click(win, Dismiss);
+    click(win, Classic(6));
+    click(win, Row(5));
+    assert!(inspect(|a| a.panel.page == Page::News));
+    click(win, Dismiss);
+    click(win, Classic(6));
+    click(win, Row(4));
+    assert!(inspect(|a| a.panel.page == Page::Updates));
+    click(win, Row(2));
+    assert!(inspect(|a| a.settings.no_updates));
+    click(win, Row(3));
+    assert!(inspect(
+        |a| a.settings.auto_download && !a.settings.no_updates
+    ));
+    click(win, Dismiss);
     click(win, Classic(2));
     click(win, Row(4));
     assert!(inspect(|a| a.panel.page == Page::Devices));

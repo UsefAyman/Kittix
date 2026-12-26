@@ -8,6 +8,8 @@ pub enum Page {
     Welcome(bool),
     Picker,
     Classic(usize),
+    Updates,
+    News,
     About,
     Info,
     Devices,
@@ -34,6 +36,7 @@ pub enum Page {
 }
 #[derive(Clone)]
 pub enum Cmd {
+    Update(updates::Action),
     Component(components::Kind, bool),
     Configure(welcome::Choice),
     Device(std::ffi::CString),
@@ -264,6 +267,7 @@ impl App {
         self.last_mouse = Instant::now();
         let mark = |v| if v { "ON" } else { "OFF" };
         match page {
+            Page::News | Page::Updates => self.update_page(page),
             Page::Addons | Page::Component(..) => self.addon_page(page),
             Page::Plus(tab) => self.plus_menu(tab),
             Page::Closed => p.dismiss(),
@@ -645,6 +649,7 @@ impl App {
         let cmd = r.cmd.clone();
         let page = self.panel.page;
         match cmd {
+            Cmd::Update(op) => self.update_action(op),
             Cmd::Component(k, remove) => self.start_component(k, remove),
             Cmd::Configure(c) => self.configure(c, i),
             Cmd::Device(id) => {

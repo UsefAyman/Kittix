@@ -17,7 +17,7 @@ if(Test-Path installer/components.png){
     New-Item -ItemType Directory -Force -Path "$stage\installer" | Out-Null
     Copy-Item installer/components.png,installer/welcome.png "$stage\installer"
 }
-Copy-Item README.md,GUIDE.md,addons.png,menu.png,settings.png,welcome.png,setup.png,SHOTS.md,preview.png,shelf.png,editor.png,themes.png,more-themes.png,collection.png,kittix-clips.png,RELEASE.md -Destination $stage
+Copy-Item README.md,GUIDE.md,updates.png,news.png,addons.png,menu.png,settings.png,welcome.png,setup.png,SHOTS.md,preview.png,shelf.png,editor.png,themes.png,more-themes.png,collection.png,kittix-clips.png,RELEASE.md -Destination $stage
 $unexpected=Get-ChildItem $stage -File -Recurse | Where-Object { $_.Extension -in '.dll','.exe' -and $_.FullName -ne "$stage\Kittix.exe" }
 if($unexpected){throw 'Unexpected runtime in lean package'}
 $manifest="$stage.txt"

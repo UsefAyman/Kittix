@@ -134,7 +134,18 @@ impl App {
             4 => p.push("Media information", ">", PageLink(Page::Info), false),
             6 => {
                 p.push("Welcome", "", PageLink(Page::Welcome(false)), false);
-                p.push("About Kittix", "", PageLink(Page::About), false)
+                p.push("About Kittix", "", PageLink(Page::About), false);
+                p.push(
+                    if self.updates.available() {
+                        "Update available"
+                    } else {
+                        "Check for updates"
+                    },
+                    "",
+                    PageLink(Page::Updates),
+                    self.updates.available(),
+                );
+                p.push("What's new", "", PageLink(Page::News), false);
             }
             _ => (),
         }

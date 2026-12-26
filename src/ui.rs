@@ -769,7 +769,7 @@ pub(super) unsafe fn paint(a: &mut App) {
     }
     SelectObject(mem, old);
     if a.smoke
-        && matches!(a.tick, 5..=13 | 15 | 16 | 18..=27 | 33 | 48..=50)
+        && matches!(a.tick, 5..=13 | 15 | 16 | 18..=27 | 31..=33 | 48..=50)
         && !video
         && a.queue.is_empty()
     {
@@ -790,6 +790,8 @@ pub(super) unsafe fn paint(a: &mut App) {
             DIB_RGB_COLORS,
         );
         let prefix = match a.tick {
+            31 => "news",
+            32 => "updates",
             33 => "addons",
             48 => "collection",
             49 => "kittix-clips",

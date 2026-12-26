@@ -4,6 +4,13 @@
 
 ## New in 0.7.4
 
+- Kittix checks for stable releases at startup. **Help → Check for updates** offers automatic downloads and a verified in-app restart for future releases.
+- **What's new** appears after upgrading. Reopen it anytime from **Help**.
+
+![In-app update settings](https://raw.githubusercontent.com/usefayman/Kittix/v0.7.4/updates.png)
+
+This is the first release with the updater. Versions through 0.7.3 require one manual upgrade.
+
 Choose **Set as default player for all 30 formats** on the final Windows Setup page or directly from **Help → Welcome**. You can also use **Tools → Preferences**. Both Setup and portable editions register 16 video and 14 audio formats. Windows opens Default apps so you can confirm the file types you want. Some versions of Windows ask for each type separately.
 
 If you installed a previous version through Setup, close Kittix and uninstall that version first. Keep existing components to reuse them. Portable users should extract the ZIP to its permanent location before registering the player.

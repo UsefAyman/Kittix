@@ -136,6 +136,9 @@ impl Canvas {
         for (i, name) in menus::LABELS.iter().enumerate() {
             let width = name.len() as i32 * 7 + 20;
             let r = rect(x, y, width, MENU_H);
+            if i == 6 && a.updates.available() {
+                self.fill(x + width - 6, y + 4, 4, 4, GOLD);
+            }
             let hot = a.hover == Classic(i) || a.panel.menu_root == Some(i);
             if hot {
                 self.fill(x, y, width, MENU_H - 1, 0x34394f);
@@ -355,8 +358,12 @@ impl Canvas {
                 false,
             );
         }
-        if p.page == Page::Addons && a.addons.job.is_some() {
-            let progress = a.addons.percent();
+        let progress = match p.page {
+            Page::Updates => a.updates.progress(),
+            Page::Addons if a.addons.job.is_some() => Some(a.addons.percent()),
+            _ => Option::None,
+        };
+        if let Some(progress) = progress {
             self.fill(x + 12, y + height - foot - 4, width - 24, 3, INK);
             self.fill(
                 x + 12,
