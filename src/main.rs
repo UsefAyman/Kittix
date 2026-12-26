@@ -5,6 +5,7 @@ mod capture;
 mod clips;
 mod collection;
 mod components;
+mod defaults;
 mod dialogue;
 mod extras;
 mod formats;
@@ -113,7 +114,6 @@ use Act::*;
 struct App {
     addons: addons::Manager,
     updates: updates::Updates,
-    defaults: bool,
     plus: extras::Plus,
     capture: capture::Capture,
     editor: edit::Editor,
@@ -1570,6 +1570,14 @@ unsafe fn video_surface(win: HWND) -> HWND {
     )
 }
 fn main() {
+    if !cfg!(test)
+        && std::env::args_os()
+            .nth(1)
+            .is_some_and(|s| s == "--choose-defaults")
+    {
+        defaults::run();
+        return;
+    }
     unsafe {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         let instance = GetModuleHandleW(null_mut());
@@ -1653,7 +1661,6 @@ fn main() {
             queue: vec![],
             index: 0,
             active: false,
-            defaults: false,
             volume: settings.volume.clamp(0, 100),
             settings,
             cursor: (0, 0),

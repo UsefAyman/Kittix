@@ -6,7 +6,6 @@ pub enum Choice {
     Alignment,
     Hide,
     Sound,
-    Defaults,
     Finish,
     Register,
 }
@@ -23,7 +22,7 @@ impl App {
             );
             p.push(
                 associations::default_label(),
-                "Windows Settings",
+                "Choose formats",
                 Configure(Choice::Register),
                 false,
             );
@@ -73,27 +72,13 @@ impl App {
             );
             p.push(
                 associations::default_label(),
-                toggle(self.defaults),
-                Configure(Choice::Defaults),
-                self.defaults,
-            );
-            p.push(
-                "Finish setup",
-                if self.defaults {
-                    "Open Windows Settings"
-                } else {
-                    "Done"
-                },
-                Configure(Choice::Finish),
+                "Choose formats",
+                Configure(Choice::Register),
                 false,
             );
+            p.push("Finish setup", "Done", Configure(Choice::Finish), false);
             p.push("Back", "<", PageLink(Page::Welcome(false)), false);
-            p.foot = if self.defaults {
-                "Confirm file types in Windows Default Apps after setup."
-            } else {
-                "Changes preview immediately. Reopen from Help anytime."
-            }
-            .into()
+            p.foot = "Changes preview immediately. Reopen from Help anytime.".into()
         }
     }
     pub unsafe fn configure(&mut self, c: Choice, i: usize) {
@@ -108,27 +93,23 @@ impl App {
             Alignment => l.center = !l.center,
             Hide => l.keep_controls = !l.keep_controls,
             Sound => l.sfx = !l.sfx,
-            Defaults => self.defaults = !self.defaults,
-            Finish | Register => {
-                if matches!(c, Finish) {
-                    l.welcomed = true;
-                    if !self.smoke {
-                        self.settings.save()
-                    }
-                }
-                if (self.defaults || matches!(c, Register))
-                    && !self.smoke
+            Register => {
+                self.panel.foot = if !self.smoke
                     && std::env::current_exe()
                         .and_then(|exe| associations::choose(&exe))
                         .is_err()
                 {
-                    self.panel.foot = "Windows registration failed. Retry from Preferences.".into();
-                    return;
+                    "Cannot open the format picker. Try again from Preferences."
+                } else {
+                    "Select file types and confirm them in Windows."
                 }
-                self.defaults = false;
-                if page == Page::Welcome(false) && matches!(c, Register) {
-                    self.panel.foot = "Choose Kittix for each file type Windows asks about.".into();
-                    return;
+                .into();
+                return;
+            }
+            Finish => {
+                l.welcomed = true;
+                if !self.smoke {
+                    self.settings.save()
                 }
                 self.panel.dismiss();
                 return;

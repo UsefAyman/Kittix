@@ -1,6 +1,16 @@
-# Kittix 0.7.4 for Windows x64
+# Kittix 0.7.5 for Windows x64
 
-[Windows downloads](https://github.com/usefayman/Kittix/releases/tag/v0.7.4) Â· [Player guide](GUIDE.md)
+[Windows downloads](https://github.com/usefayman/Kittix/releases/tag/v0.7.5) · [Player guide](GUIDE.md)
+
+## New in 0.7.5
+
+- Choose video and audio formats separately, or check individual extensions from Setup, Help → Welcome or Tools → Preferences.
+- Open Windows Default apps directly. The old button could open Documents instead.
+- Return to the picker to verify which selected file types actually open with Kittix. Windows controls the final choice and may ask you to confirm each extension.
+
+From 0.7.4, open **Help → Check for updates**, download the update and select **Restart and update**. Older versions need a manual upgrade. Both downloads are unsigned. Verify SHA256SUMS.txt before running.
+
+[Default player guide](https://github.com/usefayman/Kittix/blob/v0.7.5/GUIDE.md#default-player)
 
 ## What's new in 0.7.4
 

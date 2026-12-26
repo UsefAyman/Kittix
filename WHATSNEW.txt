@@ -1,3 +1,3 @@
-Update Kittix from Help without reinstalling.
-Choose your default player from Setup or Welcome.
-Register all 30 audio and video formats with Windows.
+Choose video and audio formats separately.
+Select individual file types or a whole group.
+Check which formats actually open with Kittix.

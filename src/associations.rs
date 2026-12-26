@@ -7,12 +7,20 @@ pub const REGISTERED: &str = r"Software\RegisteredApplications";
 pub const GROUPS: [(&str, &[&str], i32); 2] = [("Video", VIDEO, 2), ("Audio", AUDIO, 3)];
 pub const FORMAT_COUNT: usize = VIDEO.len() + AUDIO.len();
 pub fn default_label() -> String {
-    format!("Set as default player for all {FORMAT_COUNT} formats")
+    "Choose default video and audio formats".into()
 }
 pub fn command(exe: &Path) -> String {
     format!("\"{}\" \"%1\"", exe.display())
 }
+#[allow(dead_code)]
 pub fn register(exe: &Path) -> io::Result<()> {
+    register_selection(exe, &[true; FORMAT_COUNT])
+}
+pub fn register_selection(exe: &Path, selected: &[bool; FORMAT_COUNT]) -> io::Result<()> {
+    if !selected.contains(&true) {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
+    let mut flags = selected.iter();
     let user = RegKey::predef(HKEY_CURRENT_USER);
     let cap = user.create_subkey(CAP)?.0;
     cap.set_value("ApplicationName", &"Kittix")?;
@@ -25,18 +33,29 @@ pub fn register(exe: &Path) -> io::Result<()> {
     let classes = user.create_subkey(r"Software\Classes")?.0;
     for (kind, extensions, icon) in GROUPS {
         let id = format!("Kittix.{kind}");
-        let class = classes.create_subkey(&id)?.0;
-        class.set_value("", &format!("Kittix {kind}"))?;
-        class
-            .create_subkey("DefaultIcon")?
-            .0
-            .set_value("", &format!("\"{}\",-{icon}", exe.display()))?;
-        class
-            .create_subkey(r"shell\open\command")?
-            .0
-            .set_value("", &command(exe))?;
+        let group = flags.as_slice()[..extensions.len()].contains(&true);
+        if group {
+            let class = classes.create_subkey(&id)?.0;
+            class.set_value("", &format!("Kittix {kind}"))?;
+            class
+                .create_subkey("DefaultIcon")?
+                .0
+                .set_value("", &format!("\"{}\",-{icon}", exe.display()))?;
+            class
+                .create_subkey(r"shell\open\command")?
+                .0
+                .set_value("", &command(exe))?;
+        }
         for ext in extensions {
             let suffix = format!(".{ext}");
+            if !*flags.next().unwrap() {
+                // Filter only Kittix's own capabilities. Keep existing Open With entries
+                // and all Windows user choices intact.
+                if types.get_value::<String, _>(&suffix).is_ok_and(|v| v == id) {
+                    types.delete_value(&suffix)?;
+                }
+                continue;
+            }
             types.set_value(&suffix, &id)?;
             classes
                 .create_subkey(format!(r"{suffix}\OpenWithProgids"))?
@@ -55,10 +74,8 @@ extern "system" {
     fn SHChangeNotify(event: i32, flags: u32, item1: usize, item2: usize);
 }
 pub fn choose(exe: &Path) -> io::Result<()> {
-    register(exe)?;
-    let windows = std::env::var_os("WINDIR").ok_or(io::ErrorKind::NotFound)?;
-    std::process::Command::new(Path::new(&windows).join("explorer.exe"))
-        .arg("ms-settings:defaultapps?registeredAppUser=Kittix")
+    std::process::Command::new(exe)
+        .arg("--choose-defaults")
         .spawn()?;
     Ok(())
 }

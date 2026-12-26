@@ -4,7 +4,7 @@
 <p align="center">
 <img alt="Rust" src="https://img.shields.io/badge/Rust-2021-ffbc67?style=flat-square">
 <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-91f1ce?style=flat-square">
-<a href="https://github.com/usefayman/Kittix/tree/v0.7.4"><img alt="Source v0.7.4" src="https://img.shields.io/badge/source-v0.7.4-ff9b87?style=flat-square"></a>
+<a href="https://github.com/usefayman/Kittix/tree/v0.7.5"><img alt="Source v0.7.5" src="https://img.shields.io/badge/source-v0.7.5-ff9b87?style=flat-square"></a>
 <a href="#license"><img alt="Project license pending" src="https://img.shields.io/badge/license-pending-a7adbb?style=flat-square"></a>
 </p>
 
@@ -16,7 +16,7 @@ Kittix plays local video and music on Windows. Drop in a season, jump to a line 
 
 ## Windows builds
 
-[**Download Setup**](https://github.com/usefayman/Kittix/releases/download/v0.7.4/Kittix-0.7.4-Setup.exe) · [Portable ZIP](https://github.com/usefayman/Kittix/releases/download/v0.7.4/Kittix-0.7.4-portable.zip) · [SHA-256 checksums](https://github.com/usefayman/Kittix/releases/download/v0.7.4/SHA256SUMS.txt)
+[**Download Setup**](https://github.com/usefayman/Kittix/releases/download/v0.7.5/Kittix-0.7.5-Setup.exe) · [Portable ZIP](https://github.com/usefayman/Kittix/releases/download/v0.7.5/Kittix-0.7.5-portable.zip) · [SHA-256 checksums](https://github.com/usefayman/Kittix/releases/download/v0.7.5/SHA256SUMS.txt)
 
 **Setup** · Choose **Next → Select components → Next → Install → Finish**, then open Kittix from Start. A desktop shortcut and file registration are optional. Windows controls your default apps.
 

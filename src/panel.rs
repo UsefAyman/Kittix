@@ -244,9 +244,6 @@ impl App {
         if self.addons.job.is_none() {
             self.addons.resume = Option::None;
         }
-        if !matches!(page, Page::Welcome(true) | Page::Picker) {
-            self.defaults = false;
-        }
         let p = &mut self.panel;
         p.binding = Option::None;
         p.search = Option::None;
@@ -456,7 +453,7 @@ impl App {
                 );
                 p.push(
                     associations::default_label(),
-                    "Windows Settings",
+                    "Choose formats",
                     Configure(welcome::Choice::Register),
                     false,
                 );

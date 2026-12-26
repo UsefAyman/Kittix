@@ -23,7 +23,7 @@ def window(proc,kind,seconds=20):
         u.GetWindowThreadProcessId(w.HWND(hwnd),c.byref(pid))
         cls=c.create_unicode_buffer(96)
         u.GetClassNameW(w.HWND(hwnd),cls,len(cls))
-        if pid.value==proc.pid and cls.value==kind and u.IsWindowVisible(w.HWND(hwnd)):
+        if (pid.value==proc.pid or kind=="KittixFormats") and cls.value==kind and u.IsWindowVisible(w.HWND(hwnd)):
             found.append(w.HWND(hwnd))
         return True
     until=time.monotonic()+seconds
@@ -63,7 +63,7 @@ def capture(h,file):
     g.DeleteDC(m)
     u.ReleaseDC(h,d)
 def launch():
-    p=subprocess.Popen([str(Path("release/Kittix-0.7.4-Setup.exe").resolve())])
+    p=subprocess.Popen([str(Path("release/Kittix-0.7.5-Setup.exe").resolve())])
     h=window(p,"KittixWizard")
     time.sleep(.4)
     return p,h
@@ -88,7 +88,7 @@ push(h,3)
 push(h,2)
 assert p.wait(10)==0 and not app.exists() and not store.exists()
 print("Back and Cancel left the profile clean",flush=True)
-with zipfile.ZipFile("release/Kittix-0.7.4-portable.zip") as z:
+with zipfile.ZipFile("release/Kittix-0.7.5-portable.zip") as z:
     assert z.testzip() is None
     assert [f for f in z.namelist() if f.lower().endswith((".exe",".dll"))]==["Kittix.exe"]
     z.extractall("portable")
@@ -107,13 +107,29 @@ for extras in (False,True):
         time.sleep(.25)
     capture(h,"result"+str(int(extras)))
     assert name(button(h,1))=="Finish",("installation failed",p.poll(),list(store.glob("*")))
-    assert u.IsWindowVisible(button(h,7)) and "all 30 formats" in name(button(h,7))
+    assert u.IsWindowVisible(button(h,7)) and "video and audio formats" in name(button(h,7))
     if not extras:
         assert not reg(r"Classes\Kittix.Video")
         push(h,7)
+        picker=window(p,"KittixFormats")
+        assert not u.IsWindowEnabled(button(picker,20))
+        push(picker,10)
+        def checked(i):return u.SendMessageW(button(picker,i),0xF0,0,0)
+        assert all(checked(i)==1 for i in range(100,116))
+        assert all(checked(i)==0 for i in range(116,130))
+        push(picker,101)
+        push(picker,116)
+        assert checked(10)==2 and checked(11)==2
+        capture(picker,"formats")
+        push(picker,20)
+        time.sleep(1)
+        push(picker,2)
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Kittix\Capabilities\FileAssociations") as types:
-        assert winreg.QueryInfoKey(types)[1] == 30
+        assert winreg.QueryInfoKey(types)[1] == (30 if extras else 16)
+        names={winreg.EnumValue(types,i)[0] for i in range(winreg.QueryInfoKey(types)[1])}
+        assert (".m4v" in names)==extras and (".flac" in names)==extras
         for ext,kind in [(".mp4","Video"),(".mkv","Video"),(".mp3","Audio"),(".flac","Audio")]:
+            if ext==".flac" and not extras:continue
             assert winreg.QueryValueEx(types,ext)[0]=="Kittix."+kind
     push(h,1)
     assert p.wait(12)==0

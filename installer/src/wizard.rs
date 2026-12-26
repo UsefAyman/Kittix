@@ -297,13 +297,13 @@ unsafe fn paint(hwnd: HWND, s: &State) {
             }
             _ => {
                 text(110, "Kittix is installed. Open it from your Start menu.");
-                text(168, "Open Windows Default apps to choose Kittix for your audio and video files. Confirm each file type Windows asks about.");
+                text(168, "Pick video and audio formats separately. Confirm your choices in Windows Default apps.");
                 text(
                     298,
                     if s.options[1] {
                         "You can also do this later from Help → Welcome."
                     } else {
-                        "Using this button registers Kittix for Open with."
+                        "Only selected formats will be registered."
                     },
                 );
             }
@@ -412,7 +412,7 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: usize, lp: isize) -> isize
                     if let Err(e) = result {
                         setup::dialog(
                             &format!(
-                                "Could not open Default apps. {e}\nTry Help → Welcome in Kittix."
+                                "Could not open the format picker. {e}\nTry Help → Welcome in Kittix."
                             ),
                             false,
                         );

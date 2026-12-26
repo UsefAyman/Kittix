@@ -1,4 +1,4 @@
-# Kittix 0.7.4 player guide
+# Kittix 0.7.5 player guide
 
 A Windows x64 local player written in Rust with a compact pixel interface and a 52-pixel playback strip.
 
@@ -24,9 +24,10 @@ The updater selects the matching Windows package, checks its size and GitHub SHA
 
 ### Default player
 
-1. On the final page of Setup, before clicking **Finish**, choose **Set as default player for all 30 formats**. You can also use **Help → Welcome** or **Tools → Preferences** in either edition. Keep a portable copy in a permanent folder before registering it.
-2. Kittix registers the current player for **Open with** and opens Windows Settings. If you see the general page, go to **Apps → Default apps** and search for **Kittix**.
-3. Select Kittix for each extension Windows asks about. To use Kittix for everything it supports, check both groups below. To keep another player for music, change only the video types.
+1. Choose **Choose default video and audio formats** at the end of Setup, from **Help → Welcome** or **Tools → Preferences**. Keep a portable copy in a permanent folder first.
+2. Select **All video formats**, **All audio formats**, or individual checkboxes. For example, select MP4 and MKV only to leave music with your current player.
+3. Click **Open Windows Default apps**. Confirm Kittix for the selected file types. If Windows opens the general page, search for Kittix. Windows may ask you to choose each extension individually.
+4. Return to the picker and click **Check defaults**. The Kittix label marks the extensions Windows actually opens with this copy. Clearing a checkbox does not undo an existing Windows default. To change back, choose another player in Windows Settings.
 
 | Group | Registered extensions |
 | --- | --- |
