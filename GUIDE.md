@@ -1,4 +1,4 @@
-# Kittix 0.7.3 player guide
+# Kittix 0.7.4 player guide
 
 A Windows x64 local player written in Rust with a compact pixel interface and a 52-pixel playback strip.
 
@@ -11,6 +11,19 @@ Run Setup and choose your shortcuts and registration preferences, or extract the
 Kittix uses [VLC 3 x64](https://www.videolan.org/vlc/download-windows.html) from `C:\Program Files\VideoLAN\VLC`, a `vlc` folder beside the player, or the folder set in `KITTIX_VLC`. For export, capture, previews and dialogue search, use [FFmpeg and FFprobe](https://ffmpeg.org/download.html) together beside the player or in your user WinGet Links directory.
 
 Setup reuses recognized tools and fetches missing VLC 3 playback files directly from VideoLAN. Portable users can select Download VLC at first launch. No administrator access is required. A network connection is needed for missing components. Kittix uses Windows System32 curl and checks the byte count and SHA-256 digest of every download.
+
+### Default player
+
+1. On the final page of Setup, before clicking **Finish**, choose **Set as default player for all 30 formats**. You can also use **Help → Welcome** or **Tools → Preferences** in either edition. Keep a portable copy in a permanent folder before registering it.
+2. Kittix registers the current player for **Open with** and opens Windows Settings. If you see the general page, go to **Apps → Default apps** and search for **Kittix**.
+3. Select Kittix for each extension Windows asks about. To use Kittix for everything it supports, check both groups below. To keep another player for music, change only the video types.
+
+| Group | Registered extensions |
+| --- | --- |
+| Video | MP4, M4V, MKV, AVI, MOV, WMV, WebM, MPEG, MPG, TS, M2TS, FLV, OGV, MTS, VOB, 3GP |
+| Audio | MP3, FLAC, WAV, AAC, M4A, OGG, Opus, WMA, AIF, AIFF, MKA, OGA, AC3, ALAC |
+
+Registration alone leaves existing defaults unchanged. You can switch back anytime under [Windows Default apps](https://support.microsoft.com/en-us/windows/change-default-apps-in-windows-e5d82cad-17d1-c53b-3505-f10a32e1894d).
 
 ### Optional Features / Add-ons
 

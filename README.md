@@ -4,7 +4,7 @@
 <p align="center">
 <img alt="Rust" src="https://img.shields.io/badge/Rust-2021-ffbc67?style=flat-square">
 <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-91f1ce?style=flat-square">
-<a href="https://github.com/usefayman/Kittix/tree/v0.7.3"><img alt="Source v0.7.3" src="https://img.shields.io/badge/source-v0.7.3-ff9b87?style=flat-square"></a>
+<a href="https://github.com/usefayman/Kittix/tree/v0.7.4"><img alt="Source v0.7.4" src="https://img.shields.io/badge/source-v0.7.4-ff9b87?style=flat-square"></a>
 <a href="#license"><img alt="Project license pending" src="https://img.shields.io/badge/license-pending-a7adbb?style=flat-square"></a>
 </p>
 
@@ -16,11 +16,17 @@ Kittix plays local video and music on Windows. Drop in a season, jump to a line 
 
 ## Windows builds
 
-[**Download Setup**](https://github.com/usefayman/Kittix/releases/download/v0.7.3/Kittix-0.7.3-Setup.exe) · [Portable ZIP](https://github.com/usefayman/Kittix/releases/download/v0.7.3/Kittix-0.7.3-portable.zip) · [SHA-256 checksums](https://github.com/usefayman/Kittix/releases/download/v0.7.3/SHA256SUMS.txt)
+[**Download Setup**](https://github.com/usefayman/Kittix/releases/download/v0.7.4/Kittix-0.7.4-Setup.exe) · [Portable ZIP](https://github.com/usefayman/Kittix/releases/download/v0.7.4/Kittix-0.7.4-portable.zip) · [SHA-256 checksums](https://github.com/usefayman/Kittix/releases/download/v0.7.4/SHA256SUMS.txt)
 
 **Setup** · Choose **Next → Select components → Next → Install → Finish**, then open Kittix from Start. A desktop shortcut and file registration are optional. Windows controls your default apps.
 
 **Portable** · Extract the whole ZIP and run `Kittix.exe`. The player offers to download VLC if needed. This edition shares the same settings folder as Setup.
+
+### Make Kittix your default player
+
+Choose **Set as default player for all 30 formats** on the final Setup page or under **Help → Welcome**. Kittix registers 16 video and 14 audio formats and opens Windows Default apps. Choose Kittix for the file types you want. Windows may ask you to confirm each one separately. [See the format list and instructions](GUIDE.md#default-player)
+
+![Default player option on the Kittix welcome screen](welcome.png)
 
 ### Choose your components
 

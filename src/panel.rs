@@ -451,7 +451,7 @@ impl App {
                     false,
                 );
                 p.push(
-                    "Set as default player",
+                    associations::default_label(),
                     "Windows Settings",
                     Configure(welcome::Choice::Register),
                     false,

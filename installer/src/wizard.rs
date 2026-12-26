@@ -44,6 +44,7 @@ const BACK: i32 = 3;
 const DESK: i32 = 4;
 const ASSOC: i32 = 5;
 const TOOLS: i32 = 6;
+const DEFAULTS: i32 = 7;
 const DONE: u32 = WM_APP + 1;
 struct State {
     page: usize,
@@ -219,7 +220,7 @@ unsafe fn paint(hwnd: HWND, s: &State) {
                 text(264, "All 11 themes and icon sets are included.");
                 text(
                     312,
-                    "Your default apps stay unchanged. Add-ons can be removed later in Settings.",
+                    "Registration adds Kittix to Open with. Choose defaults in Windows after installation.",
                 );
             }
             2 => {
@@ -296,9 +297,15 @@ unsafe fn paint(hwnd: HWND, s: &State) {
             }
             _ => {
                 text(110, "Kittix is installed. Open it from your Start menu.");
-                if s.options[1] {
-                    text(200,"Choose Kittix in Settings → Apps → Default apps to make it your player for selected file types.");
-                }
+                text(168, "Open Windows Default apps to choose Kittix for your audio and video files. Confirm each file type Windows asks about.");
+                text(
+                    298,
+                    if s.options[1] {
+                        "You can also do this later from Help → Welcome."
+                    } else {
+                        "Using this button registers Kittix for Open with."
+                    },
+                );
             }
         }
         fill(dc, rect(190, 365, 530, 1), LINE);
@@ -311,12 +318,13 @@ unsafe fn paint(hwnd: HWND, s: &State) {
 }
 unsafe fn update(h: HWND) {
     let page = UI.with_borrow(|s| s.page);
-    for id in 1..=TOOLS {
+    for id in 1..=DEFAULTS {
         let btn = GetDlgItem(h, id);
         let show = match id {
             NEXT => page != 3,
             BACK => page == 1 || page == 2,
             CANCEL => page < 3,
+            DEFAULTS => page == 4,
             TOOLS => page == 1 && !Media.available(),
             _ => page == 1,
         };
@@ -341,7 +349,7 @@ unsafe fn draw(b: &DRAWITEMSTRUCT) {
     let dc = b.hDC;
     let r = b.rcItem;
     let pressed = b.itemState & ODS_SELECTED != 0;
-    if id >= DESK {
+    if (DESK..=TOOLS).contains(&id) {
         fill(dc, r, BG);
         let check = UI.with_borrow(|s| s.options[(id - DESK) as usize]);
         fill(dc, rect(3, 11, 18, 18), if check { MINT } else { DIM });
@@ -391,6 +399,25 @@ unsafe extern "system" fn proc(h: HWND, msg: u32, wp: usize, lp: isize) -> isize
             let id = (wp & 65535) as i32;
             let page = UI.with_borrow(|s| s.page);
             if page == 3 {
+                return 0;
+            }
+            if id == DEFAULTS {
+                if page == 4 {
+                    let result = setup::root().and_then(|dir| {
+                        let exe = dir.join("Kittix.exe");
+                        ensure!(exe.is_file(), "Installed player not found");
+                        crate::associations::choose(&exe)?;
+                        Ok(())
+                    });
+                    if let Err(e) = result {
+                        setup::dialog(
+                            &format!(
+                                "Could not open Default apps. {e}\nTry Help → Welcome in Kittix."
+                            ),
+                            false,
+                        );
+                    }
+                }
                 return 0;
             }
             if id == CANCEL || id == NEXT && page == 4 {
@@ -491,6 +518,7 @@ pub fn run() -> Result<()> {
         ensure!(!h.is_null(), "Could not open Setup");
         let dark = 1i32;
         DwmSetWindowAttribute(h, 20, (&dark as *const i32).cast(), 4);
+        let default_label = crate::associations::default_label();
         for (id, caption, x, y, width) in [
             (DESK, "Create a desktop shortcut", 225, 126, 456),
             (
@@ -507,6 +535,7 @@ pub fn run() -> Result<()> {
                 212,
                 456,
             ),
+            (DEFAULTS, default_label.as_str(), 228, 240, 450),
             (CANCEL, "Cancel", 24, 384, 98),
             (BACK, "Back", 460, 384, 99),
             (NEXT, "Next", 571, 384, 112),
@@ -536,7 +565,7 @@ pub fn run() -> Result<()> {
                 SendMessageW(
                     h,
                     WM_COMMAND,
-                    if (1..=3).contains(&id) {
+                    if (1..=3).contains(&id) || id == DEFAULTS {
                         id as usize
                     } else {
                         1

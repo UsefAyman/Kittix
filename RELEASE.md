@@ -1,6 +1,14 @@
-# Kittix 0.7.3 for Windows x64
+# Kittix 0.7.4 for Windows x64
 
-[Windows downloads](https://github.com/usefayman/Kittix/releases/tag/v0.7.3) · [Player guide](GUIDE.md)
+[Windows downloads](https://github.com/usefayman/Kittix/releases/tag/v0.7.4) Â· [Player guide](GUIDE.md)
+
+## New in 0.7.4
+
+Choose **Set as default player for all 30 formats** on the final Windows Setup page or directly from **Help → Welcome**. You can also use **Tools → Preferences**. Both Setup and portable editions register 16 video and 14 audio formats. Windows opens Default apps so you can confirm the file types you want. Some versions of Windows ask for each type separately.
+
+If you installed a previous version through Setup, close Kittix and uninstall that version first. Keep existing components to reuse them. Portable users should extract the ZIP to its permanent location before registering the player.
+
+Both builds are unsigned. Check SHA256SUMS.txt before running. Missing VLC playback files require an 83 MB download. Optional Media Tools require 115 MB.
 
 ## New in 0.7.3
 

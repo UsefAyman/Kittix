@@ -21,6 +21,12 @@ impl App {
                 Cmd::Configure(Choice::Theme),
                 false,
             );
+            p.push(
+                associations::default_label(),
+                "Windows Settings",
+                Configure(Choice::Register),
+                false,
+            );
             for (name, hint) in [
                 ("Play local movies, episodes and music", "Ctrl+O"),
                 ("Pick a pixel-art theme", "11 styles"),
@@ -66,7 +72,7 @@ impl App {
                 l.sfx,
             );
             p.push(
-                "Set as default player",
+                associations::default_label(),
                 toggle(self.defaults),
                 Configure(Choice::Defaults),
                 self.defaults,
@@ -120,6 +126,10 @@ impl App {
                     return;
                 }
                 self.defaults = false;
+                if page == Page::Welcome(false) && matches!(c, Register) {
+                    self.panel.foot = "Choose Kittix for each file type Windows asks about.".into();
+                    return;
+                }
                 self.panel.dismiss();
                 return;
             }

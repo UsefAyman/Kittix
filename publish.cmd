@@ -5,9 +5,9 @@ set "GH_HOST=github.com"
 set "GH_PROMPT_DISABLED=1"
 set "REPO=usefayman/Kittix"
 set "URL=https://github.com/%REPO%.git"
-set "TAG=v0.7.3"
-set "SETUP=release\Kittix-0.7.3-Setup.exe"
-set "ZIP=release\Kittix-0.7.3-portable.zip"
+set "TAG=v0.7.4"
+set "SETUP=release\Kittix-0.7.4-Setup.exe"
+set "ZIP=release\Kittix-0.7.4-portable.zip"
 set "SUMS=release\SHA256SUMS.txt"
 if /i not "%~1"=="--publish" if /i not "%~1"=="--check" (
  echo Use publish.cmd --check or publish.cmd --publish
@@ -26,6 +26,6 @@ gh repo view %REPO% --json nameWithOwner || gh repo create %REPO% --public --des
 gh repo view %REPO% --json visibility --jq .visibility | findstr /x PUBLIC >nul || exit /b 1
 git -c credential.helper= -c "credential.helper=!gh auth git-credential" push -u origin main || exit /b 1
 git -c credential.helper= -c "credential.helper=!gh auth git-credential" push origin refs/tags/%TAG% || exit /b 1
-gh release create %TAG% --draft "%SETUP%" "%ZIP%" "%SUMS%" --repo %REPO% --verify-tag --title "Kittix 0.7.3 for Windows x64" --notes "Kittix for Windows. Choose Setup for per-user installation or extract the entire portable ZIP. Playback requires VLC 3. Media Tools and Extra Themes are optional. These binaries are unsigned. Check SHA256SUMS.txt before running." || exit /b 1
+gh release create %TAG% --draft "%SETUP%" "%ZIP%" "%SUMS%" --repo %REPO% --verify-tag --title "Kittix 0.7.4 for Windows x64" --notes "Kittix for Windows. Choose Setup for per-user installation or extract the entire portable ZIP. Playback requires VLC 3. Media Tools are optional. All themes are included. These binaries are unsigned. Check SHA256SUMS.txt before running." || exit /b 1
 gh release view %TAG% --repo %REPO% --json url,assets --jq "{url:.url,files:[.assets[].name]}" || exit /b 1
 endlocal

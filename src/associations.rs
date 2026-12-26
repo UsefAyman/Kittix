@@ -5,6 +5,10 @@ use winreg::{enums::*, RegKey};
 pub const CAP: &str = r"Software\Kittix\Capabilities";
 pub const REGISTERED: &str = r"Software\RegisteredApplications";
 pub const GROUPS: [(&str, &[&str], i32); 2] = [("Video", VIDEO, 2), ("Audio", AUDIO, 3)];
+pub const FORMAT_COUNT: usize = VIDEO.len() + AUDIO.len();
+pub fn default_label() -> String {
+    format!("Set as default player for all {FORMAT_COUNT} formats")
+}
 pub fn command(exe: &Path) -> String {
     format!("\"{}\" \"%1\"", exe.display())
 }
@@ -66,6 +70,7 @@ fn unique_formats() {
             assert!(crate::formats::supported(ext) && seen.insert(ext));
         }
     }
+    assert_eq!(seen.len(), FORMAT_COUNT);
     assert_eq!(
         command(Path::new("Path with spaces")),
         r#""Path with spaces" "%1""#

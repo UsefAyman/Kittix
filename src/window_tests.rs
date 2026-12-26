@@ -61,6 +61,11 @@ pub(super) unsafe fn exercise(win: HWND) {
             .unwrap()
             .page(Page::Welcome(false))
     });
+    click(win, Row(1));
+    SendMessageW(win, WM_KILLFOCUS, 0, 0);
+    assert!(inspect(
+        |a| a.panel.page == Page::Welcome(false) && a.panel.foot.contains("file type")
+    ));
     click(win, Row(0));
     click(win, Row(0));
     click(win, Row(2));

@@ -1190,7 +1190,11 @@ unsafe extern "system" fn window(hwnd: HWND, msg: u32, wp: usize, lp: isize) -> 
                 a.release_space();
                 a.editor.drag = Option::None;
                 a.gesture = Option::None;
-                a.panel.dismiss();
+                // The user may be choosing file types in Windows Settings.
+                if a.panel.page != Page::Welcome(false) {
+                    a.panel.dismiss();
+                }
+                a.panel.pending = Option::None;
                 a.hover = None;
                 a.pressed = None;
                 a.preview = -1;

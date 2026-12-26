@@ -63,7 +63,7 @@ def capture(h,file):
     g.DeleteDC(m)
     u.ReleaseDC(h,d)
 def launch():
-    p=subprocess.Popen([str(Path("release/Kittix-0.7.3-Setup.exe").resolve())])
+    p=subprocess.Popen([str(Path("release/Kittix-0.7.4-Setup.exe").resolve())])
     h=window(p,"KittixWizard")
     time.sleep(.4)
     return p,h
@@ -83,11 +83,12 @@ p,h=launch()
 capture(h,"welcome")
 push(h,1)
 capture(h,"components")
+assert not u.IsWindowVisible(button(h,7))
 push(h,3)
 push(h,2)
 assert p.wait(10)==0 and not app.exists() and not store.exists()
 print("Back and Cancel left the profile clean",flush=True)
-with zipfile.ZipFile("release/Kittix-0.7.3-portable.zip") as z:
+with zipfile.ZipFile("release/Kittix-0.7.4-portable.zip") as z:
     assert z.testzip() is None
     assert [f for f in z.namelist() if f.lower().endswith((".exe",".dll"))]==["Kittix.exe"]
     z.extractall("portable")
@@ -106,10 +107,18 @@ for extras in (False,True):
         time.sleep(.25)
     capture(h,"result"+str(int(extras)))
     assert name(button(h,1))=="Finish",("installation failed",p.poll(),list(store.glob("*")))
+    assert u.IsWindowVisible(button(h,7)) and "all 30 formats" in name(button(h,7))
+    if not extras:
+        assert not reg(r"Classes\Kittix.Video")
+        push(h,7)
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Kittix\Capabilities\FileAssociations") as types:
+        assert winreg.QueryInfoKey(types)[1] == 30
+        for ext,kind in [(".mp4","Video"),(".mkv","Video"),(".mp3","Audio"),(".flac","Audio")]:
+            assert winreg.QueryValueEx(types,ext)[0]=="Kittix."+kind
     push(h,1)
     assert p.wait(12)==0
     assert reg(key) and start.is_file() and desktop.is_file()==extras
-    assert reg("Classes/Kittix.Video".replace("/","\\"))==extras and reg(r"Classes\Kittix.Audio")==extras
+    assert reg("Classes/Kittix.Video".replace("/","\\")) and reg(r"Classes\Kittix.Audio")
     assert (store/"media-9.0.2/bin/ffmpeg.exe").is_file()==extras
     assert not (store/"themes-1").exists()
     assert (app/"Kittix.exe").read_bytes()==Path("portable/Kittix.exe").read_bytes()
